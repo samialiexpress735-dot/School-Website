@@ -2,6 +2,29 @@
 
 Newest first. "Run SQL" means paste the file into the Supabase SQL Editor and run it once.
 
+## Blueprint – roadmap of the next updates
+- Edited: `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
+- Run SQL: none. Apply after update 016.
+- What changed: new section **6.2 Roadmap** lists the next updates in the agreed order (PIN done, CTE next, then the Website for staff, public content, results lookup, gallery and downloads, Step 9, deployment, polish), what each needs from the owner, the earliest go-live set, and the review findings each update closes. The build table row for the public website now says that its first part (10A, update 014) is built.
+
+## Update 16 – Student PIN (made at registration, printed on the report card)
+- Added: `supabase/migrations/016_student_pin.sql`, `src/lib/pin.js`, `src/pages/students/PinPanel.jsx`, `tests/pin.test.js`, `tests/sql/run.sh`, `tests/sql/stub.sql`, `tests/sql/pin.test.sql`
+- Edited: `src/pages/students/RegisterPage.jsx`, `src/pages/students/StudentProfilePage.jsx`, `src/pages/reports/formData.js`, `src/pages/reports/FormCards.jsx`, `src/pages/reports/TemplateDesignerPage.jsx`, `src/lib/reportTemplate.js`, `src/lib/reportsData.js`, `src/i18n/en.js`, `src/i18n/am.js`, `src/styles.css`, `README.md`, `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
+- Delete: nothing
+- Run SQL: `016_student_pin.sql` (once, after 001-015).
+- What changed:
+  - **Every student has a 6-digit PIN.** No PIN is stored: it is worked out from the student's id, a version number and a secret key in a private table that the app cannot read. So the same PIN can be shown again and printed again. Existing students have one at once.
+  - **Registration:** after saving, the screen shows the student ID and the PIN, with Copy and **Print slip** (a small card for the parent).
+  - **Student profile:** a PIN panel (hidden until you press Show PIN) with Copy, Print slip and **Reissue PIN**. A reissue needs a written reason (at least 5 characters), makes a new PIN, stops the old one at once, and is recorded (who, why, when; never the PIN itself). The version can only change through Reissue.
+  - **Who can see it:** system admin, registrar, director, vice director, and the homeroom teacher of the student's section this year. Unit leaders and other teachers cannot. Who may reissue: system admin, registrar, director, vice director (tell us if that should be fewer).
+  - **Report card designer:** a new field **PIN** can be placed on the school's form. The preview shows a sample (123456), never a real PIN. Cards printed by someone who may not see PINs leave the box blank.
+  - **Blueprint:** the PIN design is written into 4.11 (it replaces the old "stored as a hash" idea, because a hash cannot be printed again) and the CTE plan is written into the new section 4.12.
+  - **SQL tests are now in the repo:** `bash tests/sql/run.sh` builds a scratch PostgreSQL database from all the migrations and runs every `tests/sql/*.test.sql` (needs a local PostgreSQL; see README).
+- IMPORTANT: **keep the database backups.** The secret key is part of the data. A database rebuilt from the SQL files alone gets a new key and every PIN would change, so cards already printed would no longer match.
+- After running: register a test student and check the PIN appears; open Report cards > Designer and place a PIN box; print a test card.
+- Tested: SQL 001 to 016 from scratch on a local PostgreSQL, and 24 assertions (6 digits, the same PIN every time, well spread over 3000 ids, who can and cannot see it including visitors, the private key table cannot be read, reissue needs a reason, the old PIN stops working, the version cannot be changed directly, the record of reissues, the audit log). `npm test` passes (100 tests) and the panel was run against a fake database in English and Amharic (7 checks). Not clicked through in a real browser; printing the slip and a card on paper was not tested.
+- Not in this update: the results lookup on the public site (it will use the PIN, with a limit on wrong tries) and the CTE system (planned in 4.12).
+
 ## Import update 4 – every date is entered in the Ethiopian calendar
 - Added: `src/components/EcDateInput.jsx`, `src/lib/ecDateParts.js`
 - Edited: `src/pages/staff/StaffFormPage.jsx`, `src/pages/staff/StaffListPage.jsx`, `src/pages/attendance/RollCallPage.jsx`, `src/pages/structure/YearsPage.jsx`, `src/pages/structure/CalendarPage.jsx`, `src/lib/staffImporter.js`, `src/i18n/en.js`, `src/i18n/am.js`, `src/styles.css`, `tests/importTemplate.test.js`, `docs/CHANGELOG.md`

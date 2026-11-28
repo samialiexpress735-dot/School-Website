@@ -3,6 +3,7 @@ import { supabase } from "../../lib/supabase.js";
 import { fullName, pick } from "../../lib/ui.jsx";
 import { formatEc } from "../../lib/ethiopian.js";
 import { signedUrls } from "../../lib/formImages.js";
+import { chunk } from "../../lib/pin.js";
 
 // Active templates that have a saved version (the ones that can be printed on).
 export async function loadTemplates() {
@@ -20,6 +21,18 @@ export async function loadForm(versionId) {
   } catch (e) {
     return { data: null, error: e };
   }
+}
+
+// The PINs of these students (student id -> PIN), for the PIN box on a printed card. The database leaves out students
+// the person may not see; those cards print with a blank PIN box. Any failure leaves the PIN boxes blank.
+export async function loadPins(studentIds) {
+  const map = new Map();
+  for (const part of chunk([...new Set((studentIds || []).filter(Boolean))], 200)) {
+    const { data, error } = await supabase.rpc("students_pins", { p_students: part });
+    if (error) return new Map();
+    for (const r of data || []) map.set(r.student_id, r.pin);
+  }
+  return map;
 }
 
 // Days absent and late per student (whole year of the section). A failure leaves those two fields blank.
@@ -44,7 +57,7 @@ export async function loadHomeroom(staffId, lang) {
 }
 
 // The already-formatted texts for one student that fieldText() and cellText() need.
-export function buildFormCtx({ row, refData, year, section, lang, t, homeroom = "", attendance = null, locks = null }) {
+export function buildFormCtx({ row, refData, year, section, lang, t, homeroom = "", attendance = null, locks = null, pin = "" }) {
   const s = row.enrollment.students;
   const grade = refData.grades.find((g) => g.id === section.grade_id);
   const st = refData.streams.find((x) => x.id === (row.enrollment.stream_id || section.stream_id));
@@ -62,6 +75,7 @@ export function buildFormCtx({ row, refData, year, section, lang, t, homeroom = 
     failText: t("marks.fail"),
     studentName: fullName(s, lang),
     studentId: s.student_code,
+    pin,
     sex: t(`students.sexes.${s.sex}`),
     dob: formatEc(s.date_of_birth, lang),
     grade: grade ? pick(grade, lang) : "",

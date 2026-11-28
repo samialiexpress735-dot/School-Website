@@ -111,7 +111,7 @@ function Designer({ template, initial, refData }) {
   const year = refData.years.find((y) => y.id === yearId);
   const realItems = useMemo(() => {
     if (!who || !section) return null;
-    const ctx = buildFormCtx({ row: who, refData, year, section, lang, t, homeroom: extraQ.data?.hr ?? "", attendance: extraQ.data?.att ?? null, locks: extraQ.data?.locks ?? null });
+    const ctx = buildFormCtx({ row: who, refData, year, section, lang, t, homeroom: extraQ.data?.hr ?? "", attendance: extraQ.data?.att ?? null, locks: extraQ.data?.locks ?? null, pin: "123456" });
     return buildPrintItems(layout, who, ctx);
   }, [who, section, layout, refData, year, lang, t, extraQ.data]);
   // A test print without a student: sample texts, so every place can be checked against the blank form

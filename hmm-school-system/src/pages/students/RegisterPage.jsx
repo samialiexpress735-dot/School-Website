@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase.js";
 import { useLang } from "../../i18n/index.jsx";
 import { useQuery, Loading, LoadError, pick } from "../../lib/ui.jsx";
 import { EMPTY_STUDENT, EMPTY_GUARDIAN, validateStep, validateAll, buildPayload, dobToGc } from "../../lib/studentForm.js";
+import PinPanel from "./PinPanel.jsx";
 import { ageOn, ageWarning, DEFAULT_AGE_LIMITS } from "../../lib/age.js";
 import { useUnsavedChanges } from "../../components/Dialogs.jsx";
 import { StudentStep, ContactStep, PreviousStep, DocumentsBlock, GuardiansStep } from "./StudentParts.jsx";
@@ -135,6 +136,8 @@ export default function RegisterPage() {
       <div className="notice success" role="status">
         <h2>{w("registered", { code: done.student_code })}</h2>
         <p className="code">{done.student_code}</p>
+        <p className="muted">{t("pin.registeredNote")}</p>
+        <PinPanel studentId={done.student_id} studentCode={done.student_code} studentName={`${f.first_name} ${f.father_name} ${f.grandfather_name}`.trim()} canReissue startRevealed compact />
         <div className="row-actions">
           <Link className="btn-small linkbtn" to={`/${lang}/students/${done.student_id}`}>{w("openProfile")}</Link>
           <button type="button" className="btn-small secondary" onClick={reset}>{w("another")}</button>

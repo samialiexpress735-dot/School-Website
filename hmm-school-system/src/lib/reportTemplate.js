@@ -18,7 +18,7 @@ export const PAGE_MM = { w: 210, h: 297 }; // A4
 
 export const COLUMN_KINDS = ["sem1", "sem2", "average", "result"];
 export const FIELD_KEYS = [
-  "studentName", "studentId", "sex", "dob", "grade", "section", "stream", "year", "homeroom",
+  "studentName", "studentId", "pin", "sex", "dob", "grade", "section", "stream", "year", "homeroom",
   "overall", "rank", "verdict", "absent", "late", "printDate",
 ];
 export const TEMPLATE_KINDS = ["semester1", "semester2", "yearly"];

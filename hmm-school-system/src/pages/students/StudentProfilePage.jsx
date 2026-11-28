@@ -1,3 +1,4 @@
+import PinPanel from "./PinPanel.jsx";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
@@ -5,6 +6,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { useLang } from "../../i18n/index.jsx";
 import { useQuery, useNotice, Notice, Loading, LoadError, pick, fullName } from "../../lib/ui.jsx";
 import { can, REGISTRARS, STREAM_CHANGERS } from "../../lib/roles.js";
+import { PIN_VIEWER_ROLES, PIN_MANAGER_ROLES } from "../../lib/pin.js";
 import { rowToForm, dobToGc, validateStep, EMPTY_STUDENT } from "../../lib/studentForm.js";
 import EcDate from "../../components/EcDate.jsx";
 import { StudentStep, ContactStep, PreviousStep, DocumentsBlock, TextField, RelationshipSelect } from "./StudentParts.jsx";
@@ -204,6 +206,7 @@ export default function StudentProfilePage() {
         <p className="muted small">{t("students.profile.admission")}: {s.admission_date} <EcDate value={s.admission_date} /></p>
       </section>
       <Notice notice={notice.notice} />
+      {can(profile, PIN_VIEWER_ROLES) && <PinPanel studentId={id} studentCode={s.student_code} studentName={fullName(s, lang)} canReissue={can(profile, PIN_MANAGER_ROLES)} />}
       {!editable && <p className="muted">{t("common.readOnly")}</p>}
 
       <section className="panel">

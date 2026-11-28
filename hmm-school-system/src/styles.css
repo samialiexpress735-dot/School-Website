@@ -860,3 +860,10 @@ html[lang="am"] .studio-hint, html[lang="am"] .zoom-val, html[lang="am"] .kind-s
   .tool-seg select.kind-select { width: 9rem; }
 }
 @media print { .studio { display: none; } }
+
+/* ==========================================================================
+   Student PIN
+   ========================================================================== */
+.pin-box { border-inline-start: 6px solid var(--gold); }
+.pin-box.compact { box-shadow: none; margin: 0.75rem 0; max-width: 28rem; }
+.pin-value { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 2rem; font-weight: 700; letter-spacing: 0.12em; color: var(--ink); margin: 0.25rem 0 0.75rem; }

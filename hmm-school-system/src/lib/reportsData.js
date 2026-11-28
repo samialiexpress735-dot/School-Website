@@ -16,7 +16,7 @@ export async function loadReport({ refData, gradeSubjects, yearId, gradeId, sect
     fetchAll(() => {
       let q = supabase
         .from("enrollments")
-        .select(`id,status,section_id,stream_id,grade_id,sections(name,shift),students(${STUDENT_FIELDS})`)
+        .select(`id,student_id,status,section_id,stream_id,grade_id,sections(name,shift),students(${STUDENT_FIELDS})`)
         .eq("academic_year_id", yearId)
         .eq("grade_id", gradeId);
       if (sectionId) q = q.eq("section_id", sectionId);
