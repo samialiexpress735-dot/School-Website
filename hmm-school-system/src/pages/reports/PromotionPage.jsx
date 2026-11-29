@@ -200,7 +200,7 @@ function Decisions({ refData, fromId, toId, gradeId, gradeSubjects }) {
       </div>
       <p className="small muted">{t("reports.promo.afterNote")}</p>
       <p>
-        <button type="button" onClick={save} disabled={saving || pending.length === 0} aria-busy={saving}>
+        <button type="button" className="btn-small" onClick={save} disabled={saving || pending.length === 0} aria-busy={saving}>
           {t("reports.promo.approve", { n: pending.length })}
         </button>
       </p>

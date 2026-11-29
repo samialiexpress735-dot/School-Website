@@ -35,7 +35,7 @@ function Inner({ refData }) {
           {scope.subjects.map((s) => (<option key={s.id} value={s.id}>{pick(s, lang)}</option>))}
         </select>
       </label>
-      <button type="button" onClick={() => window.print()} disabled={!subjectId}>{t("reports.print")}</button>
+      <button type="button" className="btn-small secondary" onClick={() => window.print()} disabled={!subjectId}>{t("reports.print")}</button>
     </>
   );
   return (

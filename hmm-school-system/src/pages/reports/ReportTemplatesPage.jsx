@@ -76,7 +76,7 @@ function List({ refData }) {
     <section className="panel">
       <p className="muted">{t("reports.templates.intro")}</p>
       <Notice notice={notice.notice} />
-      {!creating && <p><button type="button" onClick={() => setCreating(true)}>{t("reports.templates.new")}</button></p>}
+      {!creating && <p><button type="button" className="btn-small" onClick={() => setCreating(true)}>{t("reports.templates.new")}</button></p>}
       {creating && (
         <NewForm
           refData={refData}
@@ -172,7 +172,7 @@ function NewForm({ refData, onCancel, onCreated }) {
       )}
       {error && <p className="field-error span2" role="alert">{error}</p>}
       <div className="formgrid-action span2">
-        <button type="submit" disabled={busy}>{t("reports.templates.create")}</button>
+        <button type="submit" className="btn-small" disabled={busy}>{t("reports.templates.create")}</button>
         <button type="button" className="secondary" onClick={onCancel}>{t("reports.templates.cancel")}</button>
       </div>
     </form>

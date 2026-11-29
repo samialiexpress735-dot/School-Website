@@ -26,7 +26,7 @@ function Inner({ refData }) {
   return (
     <section className="panel">
       <p className="muted no-print">{t("reports.roster.intro", { pass: fmt(refData.passMark) })}</p>
-      <YearSectionPicker refData={refData} ys={ys} scope={scope} extra={<button type="button" onClick={() => window.print()}>{t("reports.print")}</button>} />
+      <YearSectionPicker refData={refData} ys={ys} scope={scope} extra={<button type="button" className="btn-small secondary" onClick={() => window.print()}>{t("reports.print")}</button>} />
       {!scope.section ? <p className="empty">{t("reports.noSections")}</p> : <Roster key={`${ys.yearId}|${scope.section.id}`} refData={refData} yearId={ys.yearId} section={scope.section} gradeSubjects={scope.gradeSubjects} />}
     </section>
   );

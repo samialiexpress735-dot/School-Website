@@ -77,7 +77,7 @@ function Cards({ refData, ys, scope }) {
           </select>
         </label>
       )}
-      <button type="button" onClick={printNow} disabled={shown.length === 0 || (useSchool && !printForm)}>{t("reports.print")}</button>
+      <button type="button" className="btn-small" onClick={printNow} disabled={shown.length === 0 || (useSchool && !printForm)}>{t("reports.print")}</button>
     </>
   );
   return (
