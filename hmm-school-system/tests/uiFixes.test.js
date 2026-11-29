@@ -30,3 +30,31 @@ test("the faded area, Escape, a page change and the close button all collapse th
   assert.ok(shell.includes("useEffect(() => setOpen(false), [pathname])"));
   assert.ok(shell.includes("sidebar-close"));
 });
+
+const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+
+test("roster and marks results use subject codes as column headings", () => {
+  assert.ok(read("../src/pages/reports/RosterPage.jsx").includes("{s.code}"));
+  assert.ok(read("../src/pages/marks/ResultsPage.jsx").includes("{s.code}"));
+});
+
+test("allocation: a student in a section has a one-click remove button, the unplaced column does not", () => {
+  const src = read("../src/pages/students/AllocationPage.jsx");
+  assert.ok(src.includes("c.key !== null && ("));
+  assert.ok(src.includes("move(s.id, null)"));
+});
+
+test("student and staff lists keep their filters inside the filter menu", () => {
+  for (const f of ["students/StudentListPage", "staff/StaffListPage"]) {
+    const src = read(`../src/pages/${f}.jsx`);
+    assert.ok(src.includes("<FilterMenu"), f);
+    assert.ok(!/<div className="toolbar">\s*<input[^>]*\/>\s*<select/.test(src), f);
+  }
+});
+
+test("both languages have the filter texts", async () => {
+  const en = (await import("../src/i18n/en.js")).default;
+  const am = (await import("../src/i18n/am.js")).default;
+  for (const k of ["filters", "filtersActive", "clearFilters", "done"]) { assert.ok(en.common[k], k); assert.ok(am.common[k], k); }
+  assert.ok(en.allocation.removeLabel && am.allocation.removeLabel);
+});

@@ -181,7 +181,7 @@ function ResultsTable({ refData, yearId, section, subjects, view }) {
           <thead>
             <tr>
               <th>{t("marks.student")}</th>
-              {subjects.map((s) => (<th key={s.id} className="center">{pick(s, lang)}</th>))}
+              {subjects.map((s) => (<th key={s.id} className="center subj-code" scope="col"><abbr title={pick(s, lang)}>{s.code}</abbr></th>))}
               <th className="center">{t("marks.results.overall")}</th>
               <th />
             </tr>

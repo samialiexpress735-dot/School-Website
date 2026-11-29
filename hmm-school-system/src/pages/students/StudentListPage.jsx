@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import FilterMenu from "../../components/FilterMenu.jsx";
 import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
@@ -138,31 +139,51 @@ export default function StudentListPage() {
     <>
       <div className="toolbar">
         <input type="search" aria-label={t("students.list.search")} placeholder={t("students.list.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select aria-label={t("common.academicYear")} value={yearId} onChange={(e) => { setYearId(e.target.value); setSectionId(""); setPage(0); }}>
-          {years.map((y) => <option key={y.id} value={y.id}>{y.label}</option>)}
-          <option value="all">{t("students.list.allYears")}</option>
-        </select>
-        {yearId !== "all" && (
-          <>
-            <select aria-label={t("common.grade")} value={gradeId} onChange={(e) => { setGradeId(e.target.value); setSectionId(""); setPage(0); }}>
-              <option value="">{t("students.list.allGrades")}</option>
-              {grades.map((g) => <option key={g.id} value={g.id}>{pick(g, lang)}</option>)}
+        <FilterMenu
+          count={[yearId === "all", gradeId, streamId, sectionId, status].filter(Boolean).length}
+          onClear={() => { setGradeId(""); setStreamId(""); setSectionId(""); setStatus(""); if (yearId === "all") setYearId((years.find((y) => y.is_current) || years[0])?.id || ""); setPage(0); }}
+        >
+          <div className="filter-field">
+            <label htmlFor="stf_year">{t("common.academicYear")}</label>
+            <select id="stf_year" value={yearId} onChange={(e) => { setYearId(e.target.value); setSectionId(""); setPage(0); }}>
+              {years.map((y) => <option key={y.id} value={y.id}>{y.label}</option>)}
+              <option value="all">{t("students.list.allYears")}</option>
             </select>
-            <select aria-label={t("common.stream")} value={streamId} onChange={(e) => { setStreamId(e.target.value); setPage(0); }}>
-              <option value="">{t("students.list.allStreams")}</option>
-              {streams.map((s) => <option key={s.id} value={s.id}>{pick(s, lang)}</option>)}
+          </div>
+          {yearId !== "all" && (
+            <>
+              <div className="filter-field">
+                <label htmlFor="stf_grade">{t("common.grade")}</label>
+                <select id="stf_grade" value={gradeId} onChange={(e) => { setGradeId(e.target.value); setSectionId(""); setPage(0); }}>
+                  <option value="">{t("students.list.allGrades")}</option>
+                  {grades.map((g) => <option key={g.id} value={g.id}>{pick(g, lang)}</option>)}
+                </select>
+              </div>
+              <div className="filter-field">
+                <label htmlFor="stf_stream">{t("common.stream")}</label>
+                <select id="stf_stream" value={streamId} onChange={(e) => { setStreamId(e.target.value); setPage(0); }}>
+                  <option value="">{t("students.list.allStreams")}</option>
+                  {streams.map((s) => <option key={s.id} value={s.id}>{pick(s, lang)}</option>)}
+                </select>
+              </div>
+              <div className="filter-field">
+                <label htmlFor="stf_section">{t("students.list.section")}</label>
+                <select id="stf_section" value={sectionId} onChange={(e) => { setSectionId(e.target.value); setPage(0); }}>
+                  <option value="">{t("students.list.allSections")}</option>
+                  <option value="none">{t("students.list.notPlaced")}</option>
+                  {sectionChoices.map((s) => <option key={s.id} value={s.id}>{pick(grades.find((g) => g.id === s.grade_id), lang)} · {s.name} · {t(`sections.shifts.${s.shift}`)}</option>)}
+                </select>
+              </div>
+            </>
+          )}
+          <div className="filter-field">
+            <label htmlFor="stf_status">{t("common.status")}</label>
+            <select id="stf_status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(0); }}>
+              <option value="">{t("students.list.allStatuses")}</option>
+              {["active", "transferred_out", "withdrawn", "graduated"].map((k) => <option key={k} value={k}>{t(`students.statuses.${k}`)}</option>)}
             </select>
-            <select aria-label={t("students.list.section")} value={sectionId} onChange={(e) => { setSectionId(e.target.value); setPage(0); }}>
-              <option value="">{t("students.list.allSections")}</option>
-              <option value="none">{t("students.list.notPlaced")}</option>
-              {sectionChoices.map((s) => <option key={s.id} value={s.id}>{pick(grades.find((g) => g.id === s.grade_id), lang)} · {s.name} · {t(`sections.shifts.${s.shift}`)}</option>)}
-            </select>
-          </>
-        )}
-        <select aria-label={t("common.status")} value={status} onChange={(e) => { setStatus(e.target.value); setPage(0); }}>
-          <option value="">{t("students.list.allStatuses")}</option>
-          {["active", "transferred_out", "withdrawn", "graduated"].map((k) => <option key={k} value={k}>{t(`students.statuses.${k}`)}</option>)}
-        </select>
+          </div>
+        </FilterMenu>
         {writer && <Link className="btn-small linkbtn" to={`/${lang}/students/new`}>{t("students.tabs.register")}</Link>}
         <button type="button" className="btn-small secondary" disabled={exporting || total === 0} aria-busy={exporting} onClick={() => exportFile("xlsx")}>{exporting ? t("export.working") : t("export.button")}</button>
         <button type="button" className="btn-small secondary" disabled={exporting || total === 0} onClick={() => exportFile("csv")}>{t("export.csv")}</button>

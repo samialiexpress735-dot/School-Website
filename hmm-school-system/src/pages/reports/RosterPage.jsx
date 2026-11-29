@@ -50,7 +50,7 @@ function Roster({ refData, yearId, section, gradeSubjects }) {
           <tr>
             <th className="center">{t("reports.rank")}</th>
             <th>{t("marks.student")}</th>
-            {subjects.map((s) => (<th key={s.id} className="center">{pick(s, lang)}</th>))}
+            {subjects.map((s) => (<th key={s.id} className="center subj-code" title={pick(s, lang)} scope="col"><abbr title={pick(s, lang)}>{s.code}</abbr></th>))}
             <th className="center">{t("marks.results.overall")}</th>
             <th />
           </tr>
@@ -59,7 +59,7 @@ function Roster({ refData, yearId, section, gradeSubjects }) {
           {rows.map((r) => (
             <tr key={r.enrollment.id}>
               <td className="center"><strong>{r.rank ?? "—"}</strong></td>
-              <td>{fullName(r.enrollment.students, lang)}<div className="small muted">{r.enrollment.students.student_code}</div></td>
+              <td className="roster-name">{fullName(r.enrollment.students, lang)}<div className="small muted">{r.enrollment.students.student_code}</div></td>
               {r.results.map((x, i) => (
                 <td key={subjects[i].id} className="center" style={x.yearly.complete ? undefined : { fontStyle: "italic" }}>
                   {x.yearly.average === null ? <span className="muted">—</span> : fmt(x.yearly.average, places)}
@@ -80,6 +80,7 @@ function Roster({ refData, yearId, section, gradeSubjects }) {
         </tfoot>
       </table>
       <p className="small muted">{t("reports.italicNote")}</p>
+      <p className="small muted subj-key">{subjects.map((s) => `${s.code} = ${pick(s, lang)}`).join(" · ")}</p>
     </div>
   );
 }

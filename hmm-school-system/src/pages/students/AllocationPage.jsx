@@ -203,8 +203,17 @@ export default function AllocationPage() {
                   <ul className="cards">
                     {list.map((s) => (
                       <li key={s.id} data-glide={s.id} className={`card-student${(placement[s.id] ?? null) !== (orig[s.id] ?? null) ? " moved" : ""}`} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", s.id)}>
-                        <span className="nm">{fullName(s.row, lang)}</span>
-                        <span className="meta small muted">{t(`students.sexes.${s.sex}`)}{s.result != null ? ` · ${s.result}` : ""}</span>
+                        <span className="card-top">
+                          <span className="card-id">
+                            <span className="nm">{fullName(s.row, lang)}</span>
+                            <span className="meta small muted">{t(`students.sexes.${s.sex}`)}{s.result != null ? ` · ${s.result}` : ""}</span>
+                          </span>
+                          {c.key !== null && (
+                            <button type="button" className="remove-btn" title={t("allocation.removeLabel", { name: fullName(s.row, lang) })} aria-label={t("allocation.removeLabel", { name: fullName(s.row, lang) })} onClick={() => move(s.id, null)}>
+                              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                            </button>
+                          )}
+                        </span>
                         <select aria-label={t("allocation.moveLabel", { name: fullName(s.row, lang) })} value={s.sectionKey || ""} onChange={(e) => move(s.id, e.target.value)}>
                           <option value="">{t("allocation.unplaced")}</option>
                           {columns.filter((x) => x.key !== null).map((x) => <option key={x.key} value={x.key}>{x.title}</option>)}

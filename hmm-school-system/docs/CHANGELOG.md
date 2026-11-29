@@ -2,6 +2,19 @@
 
 Newest first. "Run SQL" means paste the file into the Supabase SQL Editor and run it once.
 
+## Update 19 – subject codes, filter menu, remove from section, date fixes
+- Added: `src/components/FilterMenu.jsx`
+- Edited: `src/styles.css`, `src/pages/reports/RosterPage.jsx`, `src/pages/marks/ResultsPage.jsx`, `src/pages/students/AllocationPage.jsx`, `src/pages/students/StudentListPage.jsx`, `src/pages/staff/StaffListPage.jsx`, `src/i18n/en.js`, `src/i18n/am.js`, `tests/uiFixes.test.js`
+- Delete: nothing
+- Run SQL: none.
+- What changed:
+  - **Section roster and Marks > Results:** subject columns are headed by the subject code (AMH, BIO, MATH ...), so the table fits without sideways scrolling. Hover a code for the full name; the roster lists the codes under the table.
+  - **Day box:** it showed "Da" cut off. The day column is wider now.
+  - **Add button (Calendar > Mark days):** it now lines up with its own input row, so an error message under the date no longer pushes it away.
+  - **Allocation board:** every student in a section has a round x button on the right that removes the student from that section in one click (the student goes to Not placed; nothing is saved until Approve and save). Drag and Move to still work.
+  - **Filters:** Students and Staff lists show a Filters button with a funnel icon and a number of filters in use. It opens a panel with the filters and a Clear filters button. The search box stays visible.
+- After running: open Students and Staff and press Filters; open Students > Allocation and press the x on a student; open Reports > Section roster.
+
 ## Update 18 – UI fixes: collapsing sidebar, CTE choice, Save button, date fields
 - Added: `tests/uiFixes.test.js`
 - Edited: `src/styles.css`, `src/components/Shell.jsx`, `src/pages/students/CtePage.jsx`, `src/pages/structure/YearsPage.jsx`, `src/pages/staff/StaffFormPage.jsx`, `src/i18n/en.js`, `src/i18n/am.js`

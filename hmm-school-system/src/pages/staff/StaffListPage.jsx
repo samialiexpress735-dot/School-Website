@@ -1,4 +1,5 @@
 import { useState } from "react";
+import FilterMenu from "../../components/FilterMenu.jsx";
 import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
@@ -64,14 +65,22 @@ export default function StaffListPage() {
     <>
       <div className="toolbar">
         <input type="search" aria-label={t("staff.search")} placeholder={t("staff.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select aria-label={t("staff.type")} value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">{t("staff.allTypes")}</option>
-          {["teaching", "non_teaching"].map((k) => <option key={k} value={k}>{t(`staff.types.${k}`)}</option>)}
-        </select>
-        <select aria-label={t("staff.status")} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">{t("staff.allStatuses")}</option>
-          {["active", "on_leave", "transferred", "resigned", "retired"].map((k) => <option key={k} value={k}>{t(`staff.statuses.${k}`)}</option>)}
-        </select>
+        <FilterMenu count={[type, status].filter(Boolean).length} onClear={() => { setType(""); setStatus(""); }}>
+          <div className="filter-field">
+            <label htmlFor="sf_type">{t("staff.type")}</label>
+            <select id="sf_type" value={type} onChange={(e) => setType(e.target.value)}>
+              <option value="">{t("staff.allTypes")}</option>
+              {["teaching", "non_teaching"].map((k) => <option key={k} value={k}>{t(`staff.types.${k}`)}</option>)}
+            </select>
+          </div>
+          <div className="filter-field">
+            <label htmlFor="sf_status">{t("staff.status")}</label>
+            <select id="sf_status" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="">{t("staff.allStatuses")}</option>
+              {["active", "on_leave", "transferred", "resigned", "retired"].map((k) => <option key={k} value={k}>{t(`staff.statuses.${k}`)}</option>)}
+            </select>
+          </div>
+        </FilterMenu>
         {editable && <Link className="btn-small linkbtn" to={`/${lang}/staff/new`}>{t("staff.add")}</Link>}
         <button type="button" className="btn-small secondary" disabled={exporting || rows.length === 0} aria-busy={exporting} onClick={() => exportFile("xlsx")}>{exporting ? t("export.working") : t("export.button")}</button>
         <button type="button" className="btn-small secondary" disabled={exporting || rows.length === 0} onClick={() => exportFile("csv")}>{t("export.csv")}</button>

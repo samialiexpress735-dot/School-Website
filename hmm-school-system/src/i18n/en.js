@@ -5,6 +5,7 @@ export default {
     system: "School Administration System",
   },
   common: {
+    filters: "Filters", filtersActive: "{n} filters in use", clearFilters: "Clear filters", done: "Done",
     language: "Language",
     signOut: "Sign out",
     loading: "Loading…",
@@ -422,6 +423,7 @@ export default {
     newSection: "New section {name}",
     moveTo: "Move to…",
     moveLabel: "Move {name} to",
+    removeLabel: "Remove {name} from this section",
     students: "{n} students",
     split: "F {f} · M {m}",
     avg: "Average previous result: {avg}",

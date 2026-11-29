@@ -5,6 +5,7 @@ export default {
     system: "የትምህርት ቤት አስተዳደር ሥርዓት",
   },
   common: {
+    filters: "ማጣሪያዎች", filtersActive: "{n} ማጣሪያዎች ጥቅም ላይ ናቸው", clearFilters: "ማጣሪያዎችን አጽዳ", done: "ተጠናቋል",
     language: "ቋንቋ",
     signOut: "ውጣ",
     loading: "በመጫን ላይ…",
@@ -422,6 +423,7 @@ export default {
     newSection: "አዲስ ሴክሽን {name}",
     moveTo: "ወደ… አንቀሳቅስ",
     moveLabel: "{name}ን ወደ … አንቀሳቅስ",
+    removeLabel: "{name}ን ከዚህ ክፍል አስወግድ",
     students: "{n} ተማሪዎች",
     split: "ሴት {f} · ወንድ {m}",
     avg: "አማካይ የቀድሞ ውጤት፦ {avg}",
