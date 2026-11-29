@@ -30,7 +30,7 @@ export default function ImportPage() {
   useEffect(() => {
     if (ref.data && !yearId) setYearId((ref.data.years.find((y) => y.is_current) || ref.data.years[0])?.id || "");
   }, [ref.data]); // eslint-disable-line
-  const sections = useQuery(() => (yearId ? supabase.from("sections").select("id,name,shift,grade_id,stream_id").eq("academic_year_id", yearId) : { data: [] }), [yearId]);
+  const sections = useQuery(() => (yearId ? supabase.from("sections").select("id,name,shift,grade_id,stream_id").eq("academic_year_id", yearId).is("cte_subject_id", null) : { data: [] }), [yearId]);
 
   const year = ref.data?.years.find((y) => y.id === yearId);
   const ctx = useMemo(() => !ref.data ? null : ({

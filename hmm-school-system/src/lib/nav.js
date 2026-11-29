@@ -21,7 +21,7 @@ const INDEX_TAB = { students: "list", staff: "list", marks: "entry", attendance:
 const KNOWN_TABS = {
   structure: ["years", "calendar", "subjects", "sections"],
   staff: ["assignments", "departments"],
-  students: ["import", "allocation"],
+  students: ["import", "allocation", "cte"],
   marks: ["results", "structures"],
   attendance: ["summary", "flags"],
   reports: ["cards", "sheets", "promotion", "templates"],

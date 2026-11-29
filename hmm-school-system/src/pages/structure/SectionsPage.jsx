@@ -5,6 +5,7 @@ import { useLang } from "../../i18n/index.jsx";
 import { useQuery, useNotice, Notice, LoadError, pick, fullName, Loading, useRowFlash } from "../../lib/ui.jsx";
 import { can, SECTION_EDITORS } from "../../lib/roles.js";
 import { useConfirm } from "../../components/Dialogs.jsx";
+import CteSections from "./CteSections.jsx";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -51,7 +52,7 @@ export default function SectionsPage() {
   }, [ref.data, yearId]);
 
   const sections = useQuery(
-    () => (yearId ? supabase.from("sections").select("*").eq("academic_year_id", yearId) : { data: [] }),
+    () => (yearId ? supabase.from("sections").select("*").eq("academic_year_id", yearId).is("cte_subject_id", null) : { data: [] }),
     [yearId]
   );
   const flash = useRowFlash(sections.data, yearId);
@@ -178,6 +179,8 @@ export default function SectionsPage() {
           </table>
         </div>
       )}
+
+      {yearId && <CteSections yearId={yearId} grades={grades} editable={editable} notice={notice} />}
     </>
   );
 }

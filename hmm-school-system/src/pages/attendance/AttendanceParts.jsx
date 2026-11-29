@@ -13,7 +13,7 @@ export function useVisibleSections(refData, yearId) {
   const { profile } = useAuth();
   const seesAll = can(profile, ATTENDANCE_VIEW_ALL);
   const sectionsQ = useQuery(
-    () => (yearId ? fetchAll(() => supabase.from("sections").select("*").eq("academic_year_id", yearId)) : { data: [] }),
+    () => (yearId ? fetchAll(() => supabase.from("sections").select("*").eq("academic_year_id", yearId).is("cte_subject_id", null)) : { data: [] }),
     [yearId]
   );
   const assignQ = useQuery(

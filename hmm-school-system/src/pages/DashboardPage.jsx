@@ -7,6 +7,8 @@ import { visibleModules } from "../lib/nav.js";
 import { emptyStateFor, shortcutsFor, tilesFor } from "../lib/dashboard.js";
 import { loadDashboardStats } from "../lib/dashboardData.js";
 import NavIcon from "../components/NavIcon.jsx";
+import { supabase } from "../lib/supabase.js";
+import { can, SECTION_EDITORS } from "../lib/roles.js";
 
 // Today in both calendars, for the welcome banner. The standard date is shown in the page language.
 function todayLabels(lang) {
@@ -22,6 +24,25 @@ function todayLabels(lang) {
 }
 
 const ADMINS = ["system_admin", "director", "vice_director"];
+
+// CTE (blueprint 4.12): the people who create sections are told when students have no CTE seat, until it is fixed.
+function CteAlert({ profile }) {
+  const { lang, t } = useLang();
+  const q = useQuery(async () => {
+    if (!can(profile, SECTION_EDITORS)) return { data: 0 };
+    const y = await supabase.from("academic_years").select("id").eq("is_current", true).maybeSingle();
+    if (y.error || !y.data) return { data: 0 };
+    const r = await supabase.from("cte_placements").select("enrollment_id,enrollments!inner(academic_year_id)", { count: "exact", head: true })
+      .eq("source", "unplaced").eq("enrollments.academic_year_id", y.data.id);
+    return r.error ? { data: 0 } : { data: r.count || 0 };
+  }, [profile?.id, profile?.role]);
+  if (!q.data) return null;
+  return (
+    <p className="flash error" role="alert">
+      {t("cte.alertUnplaced", { n: q.data })} <Link to={`/${lang}/students/cte`}>{t("cte.openCte")}</Link>
+    </p>
+  );
+}
 
 export default function DashboardPage() {
   const { lang, t } = useLang();
@@ -45,6 +66,8 @@ export default function DashboardPage() {
           <span>{today.gc}</span>
         </p>
       </section>
+
+      <CteAlert profile={profile} />
 
       {empty ? (
         <EmptyState kind={empty} admin={ADMINS.includes(profile.role)} />

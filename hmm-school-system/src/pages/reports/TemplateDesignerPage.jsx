@@ -9,7 +9,7 @@ import { fetchAll, sortSections, subjectsOfGrade } from "../../lib/marksData.js"
 import { fileToPages, imagesReady, signedUrls, uploadPages, FormError } from "../../lib/formImages.js";
 import {
   COLUMN_KINDS, FIELD_KEYS, buildPrintItems, clamp, emptyLayout, hasWarnings, isClick, layoutProblems, newId, normRect, nudged,
-  roundPct, tableRows, templateWarnings,
+  roundPct, templateWarnings, CTE_ROW,
 } from "../../lib/reportTemplate.js";
 import { loadReport } from "../../lib/reportsData.js";
 import { sectionLabel, useMarksRef } from "../marks/MarksParts.jsx";
@@ -23,7 +23,6 @@ const Ico = ({ children }) => (
 );
 const TOOLS = [
   { k: "select", key: "V", icon: <path d="M5 3l14 8-6 2-2 6z" /> },
-  { k: "table", key: "T", icon: <><rect x="3" y="4" width="18" height="16" rx="1.5" /><path d="M3 10h18M3 15h18M10 4v16" /></> },
   { k: "column", key: "C", icon: <rect x="8" y="3" width="8" height="18" rx="1.5" /> },
 ];
 
@@ -83,16 +82,19 @@ function Designer({ template, initial, refData }) {
   const [streamId, setStreamId] = useState("");
   const effStream = streamChoices.length ? (streamChoices.find((s) => s.id === streamId) || streamChoices[0]).id : null;
   const gsQ = useQuery(() => fetchAll(() => supabase.from("grade_subjects").select("*").eq("academic_year_id", yearId)), [yearId]);
-  const subjects = useMemo(
-    () => (gsQ.data ? subjectsOfGrade(gsQ.data, refData.subjects, { yearId, gradeId, streamId: effStream, streams: refData.streams }) : []),
-    [gsQ.data, yearId, gradeId, effStream, refData]
-  );
+  // Grades 11 and 12 also have ONE row for the student's own CTE track (CTE is not in the subject list of a stream).
+  const cteEntry = useMemo(() => ({ id: CTE_ROW, name: t("cte.rowName"), name_am: t("cte.rowName") }), [t]);
+  const subjects = useMemo(() => {
+    if (!gsQ.data) return [];
+    const list = subjectsOfGrade(gsQ.data, refData.subjects, { yearId, gradeId, streamId: effStream, streams: refData.streams });
+    return grade && grade.number >= 11 ? [...list, cteEntry] : list;
+  }, [gsQ.data, yearId, gradeId, effStream, refData, grade, cteEntry]);
   const warn = useMemo(() => (subjects.length ? templateWarnings(layout, subjects.map((s) => s.id)) : null), [layout, subjects]);
 
   // ----- preview with a real student -----
   const [sectionId, setSectionId] = useState("");
   const [whoId, setWhoId] = useState("");
-  const secQ = useQuery(() => fetchAll(() => supabase.from("sections").select("*").eq("academic_year_id", yearId).eq("grade_id", gradeId)), [yearId, gradeId]);
+  const secQ = useQuery(() => fetchAll(() => supabase.from("sections").select("*").eq("academic_year_id", yearId).eq("grade_id", gradeId).is("cte_subject_id", null)), [yearId, gradeId]);
   const sections = useMemo(() => sortSections(secQ.data || [], refData.grades), [secQ.data, refData.grades]);
   const section = sections.find((s) => s.id === sectionId) || null;
   const repQ = useQuery(
@@ -191,15 +193,7 @@ function Designer({ template, initial, refData }) {
     const click = isClick(rect);
     const placedIds = new Set(layout.rows.map((r) => r.subjectId));
     const lastH = layout.rows[layout.rows.length - 1]?.h ?? 3;
-    if (tool === "table") {
-      // One rectangle over the subjects table: the subjects without a row are divided evenly inside it
-      const todo = subjects.filter((x) => !placedIds.has(x.id));
-      if (click || !todo.length) return;
-      const made = tableRows(todo.map((x) => x.id), rect, pageIdx);
-      remember();
-      setLayout((l) => ({ ...l, rows: [...l.rows, ...made] }));
-      setTool("select"); setSel({ type: "row", id: made[0].id });
-    } else if (tool === "place" && armed?.type === "subject") {
+    if (tool === "place" && armed?.type === "subject") {
       const r = click
         ? { id: newId("r"), page: pageIdx, subjectId: armed.id, x: 0, w: 100, y: roundPct(point.y - lastH / 2), h: lastH }
         : { id: newId("r"), page: pageIdx, subjectId: armed.id, x: rect.x, w: rect.w, y: rect.y, h: rect.h };
@@ -318,7 +312,7 @@ function Designer({ template, initial, refData }) {
   const pageRows = layout.rows.filter((r) => (r.page ?? 0) === pageIdx);
   const pageCols = layout.columns.filter((c) => (c.page ?? 0) === pageIdx);
   const pageFields = layout.fields.filter((f) => (f.page ?? 0) === pageIdx);
-  const subjectName = (id) => { const s = refData.subjects.find((x) => x.id === id); return s ? pick(s, lang) : "—"; };
+  const subjectName = (id) => { if (id === CTE_ROW) return cteEntry.name; const s = refData.subjects.find((x) => x.id === id); return s ? pick(s, lang) : "—"; };
   const num = (v, lo, hi, fallback) => (Number.isFinite(parseFloat(v)) ? clamp(parseFloat(v), lo, hi) : fallback);
   const kindLabel = (k) => t(`reports.designer.columnKinds.${k}`);
   const kindShort = (k) => t(`reports.designer.columnShort.${k}`);
@@ -330,7 +324,6 @@ function Designer({ template, initial, refData }) {
   const hint = tool === "place" && armed
     ? t(armed.type === "subject" ? "reports.designer.palette.hintSubject" : "reports.designer.palette.hintField", { name: armedName })
     : tool === "column" ? t("reports.designer.hints.column", { kind: kindLabel(colKind) })
-    : tool === "table" ? (subjects.length ? t("reports.designer.hints.table") : t("reports.designer.rowsNeedSubjects"))
     : t("reports.designer.hints.select");
 
   // Choosing a tool. The column tool starts with a type that is not on the page yet.
@@ -531,6 +524,7 @@ function Designer({ template, initial, refData }) {
                     })}
                   </ul>
                 )}
+                {grade?.number >= 11 && subjects.length > 1 && <p className="small muted">{t("reports.designer.cteNote")}</p>}
               </div>
 
               <div className="panel-box">

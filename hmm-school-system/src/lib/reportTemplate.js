@@ -16,6 +16,10 @@
 export const LAYOUT_VERSION = 1;
 export const PAGE_MM = { w: 210, h: 297 }; // A4
 
+// The report-card row for the student's OWN CTE track (CTE is not in the grade subject list: each student has one track).
+// A layout row with this subjectId prints the CTE subject result of each student; a student with no CTE seat gets a blank line.
+export const CTE_ROW = "cte";
+
 export const COLUMN_KINDS = ["sem1", "sem2", "average", "result"];
 export const FIELD_KEYS = [
   "studentName", "studentId", "pin", "sex", "dob", "grade", "section", "stream", "year", "homeroom",
@@ -119,7 +123,7 @@ export function buildPrintItems(layout, row, ctx) {
   const items = [];
   const bySubject = new Map((row?.results ?? []).map((x) => [x.subject.id, x]));
   for (const r of layout.rows ?? []) {
-    const x = bySubject.get(r.subjectId);
+    const x = r.subjectId === CTE_ROW ? (row?.results ?? []).find((y) => y.subject?.is_cte) : bySubject.get(r.subjectId);
     for (const c of layout.columns ?? []) {
       if ((c.page ?? 0) !== (r.page ?? 0)) continue;
       const text = cellText(c.kind, x, ctx);
@@ -142,7 +146,7 @@ export function templateWarnings(layout, subjectIds) {
   for (const r of layout.rows ?? []) seen.set(r.subjectId, (seen.get(r.subjectId) ?? 0) + 1);
   return {
     missing: [...want].filter((id) => !seen.has(id)),                 // subjects with no row: they would not be printed
-    unknown: [...seen.keys()].filter((id) => id && !want.has(id)),     // rows for a subject this grade does not have
+    unknown: [...seen.keys()].filter((id) => id && id !== CTE_ROW && !want.has(id)),     // rows for a subject this grade does not have
     unassigned: (layout.rows ?? []).filter((r) => !r.subjectId).length, // rows still waiting for a subject
     duplicates: [...seen.entries()].filter(([, n]) => n > 1).map(([id]) => id),
     noColumns: (layout.rows ?? []).length > 0 && (layout.columns ?? []).length === 0,
@@ -170,14 +174,6 @@ export function normRect(a, b) {
 
 // A press and release without dragging is a click, not a rectangle.
 export const isClick = (r) => r.w < 0.6 && r.h < 0.6;
-
-// A table drawn as one rectangle: one row per subject, dividing its height evenly. The rows keep the rectangle's left edge and width.
-export function tableRows(subjectIds, rect, page = 0) {
-  const n = subjectIds.length;
-  if (!n) return [];
-  const h = roundPct(rect.h / n);
-  return subjectIds.map((subjectId, i) => ({ id: newId("r"), page, subjectId, x: rect.x, w: rect.w, y: roundPct(rect.y + (rect.h * i) / n), h }));
-}
 
 // The template that serves a grade and stream: active, has a saved version, covers the grade, and either names
 // the stream or names none. One that names the stream wins over one that serves every stream; then the newest.

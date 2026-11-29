@@ -5,6 +5,7 @@ import { useLang } from "../../i18n/index.jsx";
 import { useQuery, Loading, LoadError, pick } from "../../lib/ui.jsx";
 import { EMPTY_STUDENT, EMPTY_GUARDIAN, validateStep, validateAll, buildPayload, dobToGc } from "../../lib/studentForm.js";
 import PinPanel from "./PinPanel.jsx";
+import { loadCteTracks } from "../../lib/cteData.js";
 import { ageOn, ageWarning, DEFAULT_AGE_LIMITS } from "../../lib/age.js";
 import { useUnsavedChanges } from "../../components/Dialogs.jsx";
 import { StudentStep, ContactStep, PreviousStep, DocumentsBlock, GuardiansStep } from "./StudentParts.jsx";
@@ -25,6 +26,8 @@ export default function RegisterPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [done, setDone] = useState(null);
+  const [cte, setCte] = useState({ ranks: ["", "", "", ""], entry: "" });
+  const [cteErr, setCteErr] = useState(false);
 
   // Leaving with a half-filled form asks first (a link inside the app, closing or refreshing the tab).
   const startedGuardians = JSON.stringify([{ ...EMPTY_GUARDIAN, is_primary: true }]);
@@ -58,10 +61,11 @@ export default function RegisterPage() {
   }, [ref.data]); // eslint-disable-line
 
   const sections = useQuery(
-    () => (enroll.yearId ? supabase.from("sections").select("id,name,shift,grade_id,stream_id").eq("academic_year_id", enroll.yearId) : { data: [] }),
+    () => (enroll.yearId ? supabase.from("sections").select("id,name,shift,grade_id,stream_id").eq("academic_year_id", enroll.yearId).is("cte_subject_id", null) : { data: [] }),
     [enroll.yearId]
   );
 
+  const trQ = useQuery(() => loadCteTracks(), []);
   const grade = ref.data?.grades.find((g) => g.id === enroll.gradeId);
   const streamGeneral = ref.data?.streams.find((s) => s.code === "general");
   const stream = ref.data?.streams.find((s) => s.id === enroll.streamId);
@@ -97,7 +101,13 @@ export default function RegisterPage() {
     }));
   }
 
+  // Grade 11 students rank the CTE tracks at registration (compulsory, blueprint 4.12).
+  const needsCte = Boolean(enroll.on && grade?.number === 11);
+  const cteTracks = trQ.data?.tracks || [];
+  const cteValid = !needsCte || cteTracks.length === 0 || (cte.ranks.every(Boolean) && new Set(cte.ranks).size === cte.ranks.length);
+
   function next() {
+    if (step === 4 && !cteValid) return setCteErr(true);
     const rule = STEP_RULE[step];
     const errs = rule === undefined ? [] : validateStep(rule, ctx);
     setErrors(errs);
@@ -113,15 +123,25 @@ export default function RegisterPage() {
       setStep(first.step);
       return;
     }
+    if (!cteValid) { setCteErr(true); setStep(4); return; }
     if (dups.length && !dupOk) return;
     setSaving(true);
     const enrollment = enroll.on
       ? { academic_year_id: enroll.yearId, grade_id: enroll.gradeId, stream_id: enroll.streamId || null, section_id: enroll.sectionId || null, status: enroll.status }
       : null;
     const { data, error } = await supabase.rpc("register_student", { p: buildPayload(f, guardians, enrollment) });
+    if (error) { setSaving(false); return setSaveError(error.message); }
+    let cteWarning = "";
+    if (needsCte && cteTracks.length > 0) {
+      // the choice is saved right after the student; if that fails the student is still registered and the CTE screen lists the missing choice
+      const en = await supabase.from("enrollments").select("id").eq("student_id", data.student_id).eq("academic_year_id", enroll.yearId).maybeSingle();
+      const r = en.data?.id
+        ? await supabase.rpc("save_cte_choices", { p_enrollment: en.data.id, p_ranks: cte.ranks, p_entry_score: cte.entry === "" ? null : Number(cte.entry) })
+        : { error: en.error || { message: "" } };
+      if (r.error) cteWarning = r.error.message || "?";
+    }
     setSaving(false);
-    if (error) return setSaveError(error.message);
-    setDone(data);
+    setDone({ ...data, cteWarning });
   }
 
   function reset() {
@@ -129,6 +149,7 @@ export default function RegisterPage() {
     setGuardians([{ ...EMPTY_GUARDIAN, is_primary: true }]);
     setEnroll((e) => ({ ...e, gradeId: "", streamId: "", sectionId: "", status: "new" }));
     setErrors([]); setDups([]); setDone(null); setSaveError(""); setStep(0);
+    setCte({ ranks: ["", "", "", ""], entry: "" }); setCteErr(false);
   }
 
   if (done) {
@@ -136,6 +157,7 @@ export default function RegisterPage() {
       <div className="notice success" role="status">
         <h2>{w("registered", { code: done.student_code })}</h2>
         <p className="code">{done.student_code}</p>
+        {done.cteWarning && <p className="flash warn" role="alert">{t("cte.registerFailed", { detail: done.cteWarning })}</p>}
         <p className="muted">{t("pin.registeredNote")}</p>
         <PinPanel studentId={done.student_id} studentCode={done.student_code} studentName={`${f.first_name} ${f.father_name} ${f.grandfather_name}`.trim()} canReissue startRevealed compact />
         <div className="row-actions">
@@ -162,6 +184,7 @@ export default function RegisterPage() {
     [w("region"), [f.region, f.zone, f.woreda, f.kebele, f.house_number].filter(Boolean).join(" / ")], [w("phone"), f.phone],
     ...guardians.filter((g) => g.full_name).map((g, i) => [w("guardianN", { n: i + 1 }), `${g.full_name} (${g.relationship}) ${g.phone}`.trim()]),
     [w("previousSchool"), f.previous_school], [w("previousGrade"), f.previous_grade], [w("certificate"), f.transfer_certificate_no], [w("grade8"), f.grade8_exam_result],
+    ...(needsCte ? [[t("cte.registerTitle"), cte.ranks.map((id, i) => `${i + 1}. ${pick(cteTracks.find((x) => x.id === id), lang) || "—"}`).join("  ")]] : []),
     [w("documents"), [f.documents.birth_certificate && w("docBirth"), f.documents.transfer_letter && w("docTransfer")].filter(Boolean).join(", ")],
     ...(enroll.on && grade ? [[w("enrollNow"), `${year?.label} · ${pick(grade, lang)}${stream && grade.number > 10 ? ` · ${pick(stream, lang)}` : ""} · ${t(`students.enrollStatuses.${enroll.status}`)}`]] : []),
   ];
@@ -238,6 +261,34 @@ export default function RegisterPage() {
                   </select>
                 </div>
               </div>
+            )}
+            {needsCte && (
+              <fieldset className="panel cte-choice">
+                <legend>{t("cte.registerTitle")}</legend>
+                {cteTracks.length === 0 ? <p className="flash warn">{t("cte.notSetUp")}</p> : (
+                  <>
+                    <p className="muted">{t("cte.registerHelp")}</p>
+                    <div className="formgrid">
+                      {[0, 1, 2, 3].map((i) => (
+                        <div key={i}>
+                          <label htmlFor={`cte_${i}`}>{t("cte.choiceN", { n: i + 1 })} *</label>
+                          <select id={`cte_${i}`} value={cte.ranks[i]} aria-invalid={cteErr && !cte.ranks[i] ? "true" : undefined}
+                                  onChange={(e) => { setCteErr(false); setCte((c) => ({ ...c, ranks: c.ranks.map((v, j) => (j === i ? e.target.value : v)) })); }}>
+                            <option value="">—</option>
+                            {cteTracks.map((tr) => <option key={tr.id} value={tr.id}>{pick(tr, lang)}</option>)}
+                          </select>
+                        </div>
+                      ))}
+                      <div>
+                        <label htmlFor="cte_entry">{t("cte.entryScore")}</label>
+                        <input id="cte_entry" type="number" min="0" max="100" step="0.01" value={cte.entry} onChange={(e) => setCte((c) => ({ ...c, entry: e.target.value }))} />
+                      </div>
+                    </div>
+                    <p className="muted small">{t("cte.entryHelp")}</p>
+                    {cteErr && <p className="flash error" role="alert">{t("cte.errRanks")}</p>}
+                  </>
+                )}
+              </fieldset>
             )}
           </>
         )}

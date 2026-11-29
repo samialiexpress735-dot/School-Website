@@ -2,6 +2,37 @@
 
 Newest first. "Run SQL" means paste the file into the Supabase SQL Editor and run it once.
 
+## Update 17b – report card designer: "Draw the subjects table" removed, CTE track row added
+- Added: nothing.
+- Edited: `src/pages/reports/TemplateDesignerPage.jsx`, `src/lib/reportTemplate.js`, `src/i18n/en.js`, `src/i18n/am.js`, `tests/reportTemplate.test.js`, `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
+- Delete: nothing
+- Run SQL: none (use this together with update 17; it builds on the same files).
+- What changed:
+  - **The "Draw the subjects table" tool (button, T key, hint, texts) is gone.** Subjects are placed one at a time from the list; after each one the next subject without a row is ready, so a table is still drawn line by line.
+  - **CTE track row (Grades 11 and 12 only).** The subject list ends with **CTE track**: one row for each student's own CTE track, placed like any subject. On a printed card it will show the student's CTE subject result; a student with no CTE seat gets a blank line. A short note under the list explains it. The form check never calls a CTE row "a subject this grade does not have", and tells you when a Grade 11 or 12 form has no CTE row yet.
+  - The CTE row prints nothing yet: the CTE mark reaches the report in CTE part 2 (CTE teachers are assigned on the existing Assignments screen, as agreed).
+- After running: open Reports > School forms > Designer, choose Grade 11: the left list ends with CTE track and the toolbar has no Table button. Place the CTE track row under the last subject on the form. Rows already placed on existing forms are untouched.
+- Tested: `npm test` passes (111 tests: the old table-rectangle test is replaced by a CTE row test: it prints once for a student with a CTE result, prints nothing without one, and is never flagged unknown); the app builds; English and Amharic texts match. **Not tried in a real browser.**
+- Decision for you: if you want a second CTE line (for example for the CTE section name), say so.
+
+## Update 17 – CTE, part 1: tracks, sections, choices and the round allocation
+- Added: `supabase/migrations/017_step12_cte.sql`, `src/lib/cte.js`, `src/lib/cteData.js`, `src/pages/students/CtePage.jsx`, `src/pages/structure/CteSections.jsx`, `tests/cte.test.js`, `tests/sql/cte.test.sql`
+- Edited: `src/App.jsx`, `src/lib/nav.js`, `src/lib/marksData.js` (exports `fetchIn`), `src/pages/students/StudentsLayout.jsx`, `src/pages/students/RegisterPage.jsx`, `src/pages/students/AllocationPage.jsx`, `src/pages/students/ImportPage.jsx`, `src/pages/structure/SectionsPage.jsx`, `src/pages/structure/SubjectsPage.jsx`, `src/pages/staff/AssignmentsPage.jsx`, `src/pages/attendance/AttendanceParts.jsx`, `src/pages/marks/EntryPage.jsx`, `src/pages/marks/ResultsPage.jsx`, `src/pages/reports/ReportsParts.jsx`, `src/pages/reports/TemplateDesignerPage.jsx`, `src/pages/DashboardPage.jsx`, `src/i18n/en.js`, `src/i18n/am.js`, `README.md`, `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
+- Delete: nothing
+- Run SQL: `017_step12_cte.sql` (once, after 001-016).
+- What changed (rules agreed with the owner, blueprint 4.12):
+  - **CTE is not a stream.** A student stays Natural or Social Science and also learns one of four CTE tracks (Web design and development, Construction and finishing, Accounting, Marketing) in a separate CTE section that teaches only the track subject. The new department **CTE** holds the four subjects. **The Amharic names of the four subjects are a draft: please check them** (Subjects screen).
+  - **Structure > Sections > CTE sections:** add sections per track for Grade 11 or 12, with a required capacity. Seats of a track = total capacity of its sections. CTE sections do not appear in roll call, marks, reports, assignments or normal allocation.
+  - **Registration:** enrolling into Grade 11 asks for the four tracks in order (compulsory) and an optional entry score (for a student with no marks in the system). If that save fails the student is still registered and the CTE screen lists the missing choice.
+  - **Students > CTE:** seats per track; Grade 11 choices (edit, with the ranking mark and where it came from); allocation preview then save; Grade 12 keeps last year's track; the no-seat list; place by hand with a written reason.
+  - **Allocation:** rounds (1st choice, then 2nd, 3rd, 4th); ranking mark = last year's overall yearly average when complete, else the entry score; ties by entry score, then a repeatable draw; a placement is final; students are dealt evenly between a track's sections. It waits until every Grade 11 student has a choice.
+  - **No seat:** students who get no seat are saved as "no seat"; the system admin, director, vice director and registrar see an alert on the dashboard and on the CTE screen until it is fixed (create more sections and run again, or place by hand).
+  - Everything is saved by checked functions, audited, and all-or-nothing; capacities are enforced by the database.
+- After running: (1) Structure > Sections: add a CTE section for each track. (2) Register a Grade 11 test student and rank the tracks. (3) Students > CTE: check the seats, preview the allocation, save it. (4) Make a track with no section and check the alert on the dashboard. (5) Check the Subjects screen shows the four CTE subjects in the list but not in the Grade 11/12 tick lists.
+- Tested: SQL 001 to 017 from scratch on PostgreSQL 16 with a new test (`tests/sql/cte.test.sql`: section rules, a CTE section can never be a normal section, who may save choices, invalid choices, wrong round, capacity, all-or-nothing, final placements, no-seat rows, manual placement, Grade 12 keeping the track, direct writes refused, audit log); `npm test` passes (111 tests, 11 new for the allocation: rounds, no displacement, ties and the repeatable draw, no marks, no sections, Grade 12); the app builds; every new text exists in English and Amharic. **Not clicked through in a real browser or on a phone, and the new screens were not run against a real Supabase project.**
+- Not in this update (part 2): teachers for CTE sections, marks entry and finalizing, CTE on report cards, rosters, yearly average and promotion, and the CTE track on the student profile. Until then the CTE subject is not in anyone's average. Until part 2 do not tick the CTE subjects into the Grade 11/12 lists (they are hidden).
+- Decisions for you: (a) a Grade 11 repeater chooses the tracks again (assumed). (b) Promoting from Grade 11 to 12 needs nothing: Grade 12 reads last year's seat. (c) Capacity cannot be lowered below the number of seated students.
+
 ## Blueprint – roadmap of the next updates
 - Edited: `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
 - Run SQL: none. Apply after update 016.

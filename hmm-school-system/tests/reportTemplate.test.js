@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildPrintItems, cellText, emptyLayout, fieldText, fitWidth, layoutProblems, numText, nudged,
-  pickTemplate, roundPct, spreadRows, templateWarnings, hasWarnings, normRect, isClick, tableRows, allFinal, notFinalList,
+  pickTemplate, roundPct, spreadRows, templateWarnings, hasWarnings, normRect, isClick, CTE_ROW, allFinal, notFinalList,
 } from "../src/lib/reportTemplate.js";
 
 const ctx = { places: 2, passMark: 50, passText: "Pass", failText: "Fail", studentName: "Abebe Kebede", year: "2018" };
@@ -154,13 +154,17 @@ test("a press and release without dragging is a click", () => {
   assert.equal(isClick(normRect({ x: 10, y: 10 }, { x: 10.2, y: 15 })), false);
 });
 
-test("a table rectangle is divided evenly into one row per subject", () => {
-  const rows = tableRows(["a", "b", "c", "d"], { x: 12, y: 30, w: 70, h: 40 }, 1);
-  assert.deepEqual(rows.map((r) => r.y), [30, 40, 50, 60]);
-  assert.ok(rows.every((r) => r.h === 10 && r.x === 12 && r.w === 70 && r.page === 1));
-  assert.deepEqual(rows.map((r) => r.subjectId), ["a", "b", "c", "d"]);
-  assert.equal(tableRows(["a"], { x: 0, y: 30, w: 50, h: 5 })[0].h, 5);
-  assert.deepEqual(tableRows([], { x: 0, y: 0, w: 1, h: 1 }), []);
+test("the CTE row prints the student's own CTE subject result and is never an unknown subject", () => {
+  const layout = { ...emptyLayout([{ path: "t/a.jpg", w: 1, h: 1 }]), columns: [{ id: "c", page: 0, kind: "sem1", x: 60, w: 10 }],
+    rows: [{ id: "r1", page: 0, subjectId: "math", y: 30, h: 3 }, { id: "r2", page: 0, subjectId: CTE_ROW, y: 34, h: 3 }] };
+  const sub = (id, is_cte) => ({ subject: { id, is_cte }, perSem: [{ result: 70, max: 100, complete: true }, null], yearly: { average: 70, complete: true } });
+  const withCte = buildPrintItems(layout, { results: [sub("math", false), sub("web", true)] }, { places: 1 });
+  assert.equal(withCte.filter((i) => i.y === 34).length, 1, "the CTE row prints once");
+  const noSeat = buildPrintItems(layout, { results: [sub("math", false)] }, { places: 1 });
+  assert.equal(noSeat.filter((i) => i.y === 34).length, 0, "a student with no CTE seat gets a blank line");
+  const w = templateWarnings(layout, ["math"]);
+  assert.deepEqual(w.unknown, [], "a CTE row is never reported as a subject the grade does not have");
+  assert.deepEqual(templateWarnings({ ...layout, rows: [layout.rows[0]] }, ["math", CTE_ROW]).missing, [CTE_ROW], "a Grade 11/12 form that has no CTE row yet is told so");
 });
 
 test("a field keeps the height of the rectangle it was drawn with", () => {

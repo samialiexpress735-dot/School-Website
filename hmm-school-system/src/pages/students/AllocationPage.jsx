@@ -51,7 +51,7 @@ export default function AllocationPage() {
   const data = useQuery(async () => {
     if (!yearId || !gradeId) return { data: { sections: [], students: [] } };
     const [s, e] = await Promise.all([
-      supabase.from("sections").select("*").eq("academic_year_id", yearId).eq("grade_id", gradeId),
+      supabase.from("sections").select("*").eq("academic_year_id", yearId).eq("grade_id", gradeId).is("cte_subject_id", null),
       supabase.from("enrollments")
         .select("id, section_id, stream_id, status, students(first_name,father_name,grandfather_name,first_name_am,father_name_am,grandfather_name_am,sex,grade8_exam_result,student_code)")
         .eq("academic_year_id", yearId).eq("grade_id", gradeId).neq("status", "withdrawn"),

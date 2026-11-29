@@ -11,6 +11,7 @@ import RegisterPage from "./pages/students/RegisterPage.jsx";
 import StudentProfilePage from "./pages/students/StudentProfilePage.jsx";
 import ImportPage from "./pages/students/ImportPage.jsx";
 import AllocationPage from "./pages/students/AllocationPage.jsx";
+import CtePage from "./pages/students/CtePage.jsx";
 import MarksLayout from "./pages/marks/MarksLayout.jsx";
 import EntryPage from "./pages/marks/EntryPage.jsx";
 import ResultsPage from "./pages/marks/ResultsPage.jsx";
@@ -67,6 +68,7 @@ function LangRoutes() {
           <Route path="new" element={<RegisterPage />} />
           <Route path="import" element={<ImportPage />} />
           <Route path="allocation" element={<AllocationPage />} />
+          <Route path="cte" element={<CtePage />} />
           <Route path=":id" element={<StudentProfilePage />} />
         </Route>
         <Route path="marks" element={<Protected><MarksLayout /></Protected>}>

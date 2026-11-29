@@ -17,7 +17,7 @@ export async function fetchAll(build) {
 }
 
 // ids are sent in small groups so the request address never gets too long
-async function fetchIn(table, column, ids, select = "*", size = 60) {
+export async function fetchIn(table, column, ids, select = "*", size = 60) {
   const rows = [];
   for (let i = 0; i < ids.length; i += size) {
     const chunk = ids.slice(i, i + size);

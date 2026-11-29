@@ -23,7 +23,7 @@ The full plan is in **`docs/BLUEPRINT.md`**.
 ## Folder guide
 
 - `src/` – the web app (`i18n/en.js` and `i18n/am.js` hold all English and Amharic text)
-- `supabase/migrations/` – database files, run in order: `001` to `016`
+- `supabase/migrations/` – database files, run in order: `001` to `017`
 - `docs/BLUEPRINT.md` – the blueprint
 
 ## Setup, step by step
@@ -36,7 +36,7 @@ The full plan is in **`docs/BLUEPRINT.md`**.
 ### 2. Create the Supabase test database
 1. Create a free project at supabase.com. Save the database password.
 2. Open **SQL Editor**. Paste and run these files **in this order**, one at a time:
-   `supabase/migrations/001_core_schema.sql`, then `002_security_policies.sql`, then `003_seed_data.sql`, then `004_step2_structure.sql`, then `005_step3_staff.sql`, then `006_blueprint_sync.sql`, then `007_step4_students.sql`, then `008_step5_marks.sql`, then `009_step5_teacher_structures.sql`, then `010_step6_attendance.sql`, then `011_step6_fix_semester_dates.sql`, then `012_step7_promotion.sql`, then `013_step7a_report_templates.sql`, then `014_step10a_public_site.sql`, then `015_delete_and_name_sync.sql`, then `016_student_pin.sql`.
+   `supabase/migrations/001_core_schema.sql`, then `002_security_policies.sql`, then `003_seed_data.sql`, then `004_step2_structure.sql`, then `005_step3_staff.sql`, then `006_blueprint_sync.sql`, then `007_step4_students.sql`, then `008_step5_marks.sql`, then `009_step5_teacher_structures.sql`, then `010_step6_attendance.sql`, then `011_step6_fix_semester_dates.sql`, then `012_step7_promotion.sql`, then `013_step7a_report_templates.sql`, then `014_step10a_public_site.sql`, then `015_delete_and_name_sync.sql`, then `016_student_pin.sql`, then `017_step12_cte.sql`.
 3. Open **Authentication > Sign In / Providers** and turn **off** "Allow new users to sign up" (only the administrator creates accounts).
 4. Open **Authentication > Users > Add user > Create new user**. Enter your email and a strong password, and tick auto-confirm.
 5. Make yourself the first administrator. In **SQL Editor** run (use your email):

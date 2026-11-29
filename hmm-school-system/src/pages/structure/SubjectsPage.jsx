@@ -185,6 +185,8 @@ export default function SubjectsPage() {
 
   const subjects = useQuery(() => supabase.from("subjects").select("*").order("name"), []);
   const flash = useRowFlash(subjects.data);
+  // The four CTE subjects are managed with the CTE tracks (Students > CTE), not ticked into grade lists yet (CTE part 2).
+  const cteDept = useQuery(() => supabase.from("departments").select("id").eq("is_cte", true).maybeSingle(), []);
 
   async function add(e) {
     e.preventDefault();
@@ -196,12 +198,14 @@ export default function SubjectsPage() {
     subjects.reload();
   }
 
-  if (subjects.loading) return <Loading />;
+  if (subjects.loading || cteDept.loading) return <Loading />;
   if (subjects.error) return <LoadError />;
+  const gradeListSubjects = subjects.data.filter((s) => !cteDept.data || s.department_id !== cteDept.data.id);
 
   return (
     <>
       <p className="muted">{t("subjects.intro")}</p>
+      <p className="muted small">{t("cte.subjectsNote")}</p>
       {!editable && <p className="muted">{t("common.readOnly")}</p>}
       <Notice notice={notice.notice} />
 
@@ -226,7 +230,7 @@ export default function SubjectsPage() {
         </table>
       </div>
 
-      <GradeSubjects subjects={subjects.data} editable={editable} notice={notice} />
+      <GradeSubjects subjects={gradeListSubjects} editable={editable} notice={notice} />
     </>
   );
 }

@@ -17,7 +17,7 @@ export function useSectionScope(refData, yearId, { wholeOnly = false } = {}) {
   const [sectionId, setSectionId] = useState("");
 
   const sectionsQ = useQuery(
-    () => (yearId ? fetchAll(() => supabase.from("sections").select("*").eq("academic_year_id", yearId)) : { data: [] }),
+    () => (yearId ? fetchAll(() => supabase.from("sections").select("*").eq("academic_year_id", yearId).is("cte_subject_id", null)) : { data: [] }),
     [yearId]
   );
   const assignQ = useQuery(

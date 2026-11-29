@@ -42,7 +42,7 @@ export default function AssignmentsPage() {
   const yd = useQuery(async () => {
     if (!yearId) return { data: { sections: [], assignments: [] } };
     const [s, a] = await Promise.all([
-      supabase.from("sections").select("*").eq("academic_year_id", yearId),
+      supabase.from("sections").select("*").eq("academic_year_id", yearId).is("cte_subject_id", null),
       supabase.from("teacher_assignments").select("*").eq("academic_year_id", yearId),
     ]);
     return s.error ? s : a.error ? a : { data: { sections: s.data, assignments: a.data } };
@@ -90,7 +90,7 @@ export default function AssignmentsPage() {
   async function copyFromYear() {
     if (!copyYear || copyYear === yearId) return;
     const [ss, aa] = await Promise.all([
-      supabase.from("sections").select("*").eq("academic_year_id", copyYear),
+      supabase.from("sections").select("*").eq("academic_year_id", copyYear).is("cte_subject_id", null),
       supabase.from("teacher_assignments").select("*").eq("academic_year_id", copyYear),
     ]);
     if (ss.error || aa.error) return notice.fail(ss.error || aa.error);
