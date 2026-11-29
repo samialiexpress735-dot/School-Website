@@ -2,6 +2,14 @@
 
 Newest first. "Run SQL" means paste the file into the Supabase SQL Editor and run it once.
 
+## Update 21 – form designer: full-screen mode
+- Edited: `src/pages/reports/TemplateDesignerPage.jsx`, `src/styles.css`, `src/i18n/en.js`, `src/i18n/am.js`, `tests/uiFixes.test.js`
+- Delete: nothing. Run SQL: none.
+- What changed:
+  - **Full screen button** in the designer bar. The designer then covers the whole window: no top bar, menu, breadcrumb, tabs or footer. The form is fitted to the screen height, each panel scrolls by itself, and the page does not scroll. Esc (with nothing selected) or the same button leaves it. The choice is remembered on this computer. The % button fits the form again.
+  - **Tool buttons** (Select, Column) no longer break into letters.
+- After running: Reports > School forms > open a form > Full screen.
+
 ## Update 19 – subject codes, filter menu, remove from section, date fixes
 - Added: `src/components/FilterMenu.jsx`
 - Edited: `src/styles.css`, `src/pages/reports/RosterPage.jsx`, `src/pages/marks/ResultsPage.jsx`, `src/pages/students/AllocationPage.jsx`, `src/pages/students/StudentListPage.jsx`, `src/pages/staff/StaffListPage.jsx`, `src/i18n/en.js`, `src/i18n/am.js`, `tests/uiFixes.test.js`

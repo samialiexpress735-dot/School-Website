@@ -591,7 +591,7 @@ export default {
       offsetTitle: "Printer adjustment", offsetX: "Move right (mm)", offsetY: "Move down (mm)",
       offsetHelp: "If a test print is a little off, move everything by a few millimetres. It applies to the whole form.",
       previewTitle: "3. Check with a real student", previewNone: "Outlines only", previewWho: "Show the values of",
-      previewSection: "Section", previewStudent: "Student", testPrint: "Print this page as a test",
+      previewSection: "Section", previewStudent: "Student", testPrint: "Print this page as a test", fullScreen: "Full screen", exitFullScreen: "Exit full screen",
       previewFinalNote: "Only finalized subjects show a value. A subject that is not finalized for the section stays blank, and so do the overall average, rank and pass/fail until every subject is finalized.",
       testPrintHelp: "Print at 100% (not \"fit to page\") on A4 and hold it against the blank form to the light.",
       warnTitle: "Please check before you save",

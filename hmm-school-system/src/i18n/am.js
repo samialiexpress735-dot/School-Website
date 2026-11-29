@@ -591,7 +591,7 @@ export default {
       offsetTitle: "የአታሚ ማስተካከያ", offsetX: "ወደ ቀኝ አንቀሳቅስ (ሚሜ)", offsetY: "ወደ ታች አንቀሳቅስ (ሚሜ)",
       offsetHelp: "የሙከራ ህትመት ትንሽ ከተዛባ ሁሉንም በጥቂት ሚሊሜትር ያንቀሳቅሱ። ለመላው ቅጽ ይሠራል።",
       previewTitle: "3. በእውነተኛ ተማሪ ይመልከቱ", previewNone: "ዝርዝር መስመሮች ብቻ", previewWho: "የሚታዩት ዋጋዎች የ",
-      previewSection: "ሴክሽን", previewStudent: "ተማሪ", testPrint: "ይህን ገጽ እንደ ሙከራ አትም",
+      previewSection: "ሴክሽን", previewStudent: "ተማሪ", testPrint: "ይህን ገጽ እንደ ሙከራ አትም", fullScreen: "ሙሉ ማያ", exitFullScreen: "ከሙሉ ማያ ውጣ",
       previewFinalNote: "የተጠናቀቁ (የተቆለፉ) የትምህርት ዓይነቶች ብቻ ዋጋ ያሳያሉ። ለሴክሽኑ ያልተጠናቀቀ የትምህርት ዓይነት ባዶ ይቀራል፤ አጠቃላይ አማካይ፣ ደረጃና ያለፈ/የወደቀም ሁሉም የትምህርት ዓይነቶች እስኪጠናቀቁ ባዶ ናቸው።",
       testPrintHelp: "በ100% (\"ከገጹ ጋር አስማማ\" ሳይሆን) በA4 ያትሙና ከባዶው ቅጽ ጋር አጣምረው ወደ ብርሃን ይመልከቱ።",
       warnTitle: "ከማስቀመጥዎ በፊት እባክዎ ይመልከቱ",

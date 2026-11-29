@@ -69,6 +69,27 @@ function Designer({ template, initial, refData }) {
   const [fileError, setFileError] = useState("");
   const [colKind, setColKind] = useState("sem1"); // what the next drawn column is: semester 1, semester 2, yearly average or pass / fail
   const [zoom, setZoom] = useState(1);
+  // Full screen: the designer covers the whole window (no top bar, menu, tabs or footer) and the form is fitted to the screen.
+  const [focus, setFocus] = useState(() => { try { return localStorage.getItem("designerFocus") === "1"; } catch { return false; } });
+  const scrollRef = useRef(null);
+  const fitZoom = useCallback(() => {
+    const stage = stageRef.current; const box = scrollRef.current;
+    if (!stage || !box || !zoomBase.current) return;
+    const availH = box.clientHeight - 32; const availW = box.clientWidth - 32;
+    const baseW = 46 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+    const baseH = stage.offsetHeight / zoomBase.current;
+    if (!(baseH > 0) || !(availH > 0)) return;
+    setZoom(clamp(Math.floor(Math.min(availH / baseH, availW / baseW) * 20) / 20, 0.6, 1.8));
+  }, []);
+  const zoomBase = useRef(1);
+  zoomBase.current = zoom;
+  useEffect(() => {
+    try { localStorage.setItem("designerFocus", focus ? "1" : "0"); } catch { /* storage may be blocked */ }
+    if (!focus) return undefined;
+    document.documentElement.classList.add("designer-focus");
+    const id = setTimeout(fitZoom, 150); // after the form picture has its size
+    return () => { clearTimeout(id); document.documentElement.classList.remove("designer-focus"); };
+  }, [focus, fitZoom]);
   const dirty = JSON.stringify(layout) !== saved;
   const hasPages = layout.pages.length > 0;
 
@@ -351,7 +372,7 @@ function Designer({ template, initial, refData }) {
       if (mod || e.altKey) return;
       if (k === "Escape") {
         if (drag.current?.mode === "draw") { drag.current = null; setDraft(null); }
-        if (tool !== "select") { setTool("select"); setArmed(null); } else setSel(null);
+        if (tool !== "select") { setTool("select"); setArmed(null); } else if (sel) setSel(null); else if (focus) setFocus(false);
         return;
       }
       if (k === "Delete" || k === "Backspace") { if (current) { e.preventDefault(); remove(sel.type, sel.id); } return; }
@@ -389,7 +410,7 @@ function Designer({ template, initial, refData }) {
 
   return (
     <>
-      <div className="studio no-print">
+      <div className={`studio no-print${focus ? " is-focus" : ""}`}>
         {/* top bar: always in view while the page scrolls */}
         <header className="studio-bar">
           <div className="studio-row">
@@ -435,6 +456,8 @@ function Designer({ template, initial, refData }) {
                   <button type="button" className="btn-small secondary" onClick={printTest} title={t("reports.designer.testPrintHelp")}>
                     <Ico><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="1.5" /><path d="M7 14h10v7H7z" /></Ico>{t("reports.designer.testPrint")}</button>
                   {fileButton("btn-small secondary")}
+                  <button type="button" className="btn-small secondary" aria-pressed={focus} onClick={() => setFocus((v) => !v)} title={focus ? `${t("reports.designer.exitFullScreen")} (Esc)` : t("reports.designer.fullScreen")}>
+                    <Ico>{focus ? <><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></> : <><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></>}</Ico>{focus ? t("reports.designer.exitFullScreen") : t("reports.designer.fullScreen")}</button>
                   <button type="button" className="btn-small" onClick={save} disabled={busy !== "" || !dirty}>{busy === "save" ? t("reports.designer.saving") : t("reports.designer.save")}</button>
                 </>
               )}
@@ -557,11 +580,11 @@ function Designer({ template, initial, refData }) {
                 <span className="small muted">{layout.pages.length > 1 ? t("reports.designer.pageOf", { n: pageIdx + 1, total: layout.pages.length }) : ""}</span>
                 <div className="zoom" role="group" aria-label={t("reports.designer.zoom")}>
                   <button type="button" className="icon-btn" onClick={() => setZoom((z) => clamp(Math.round((z - 0.1) * 10) / 10, 0.6, 1.8))} disabled={zoom <= 0.6} aria-label={t("reports.designer.zoomOut")}>−</button>
-                  <button type="button" className="zoom-val" onClick={() => setZoom(1)} title={t("reports.designer.zoomFit")}>{Math.round(zoom * 100)}%</button>
+                  <button type="button" className="zoom-val" onClick={() => (focus ? fitZoom() : setZoom(1))} title={t("reports.designer.zoomFit")}>{Math.round(zoom * 100)}%</button>
                   <button type="button" className="icon-btn" onClick={() => setZoom((z) => clamp(Math.round((z + 0.1) * 10) / 10, 0.6, 1.8))} disabled={zoom >= 1.8} aria-label={t("reports.designer.zoomIn")}>+</button>
                 </div>
               </div>
-              <div className="canvas-scroll">
+              <div className="canvas-scroll" ref={scrollRef}>
                 <div
                   ref={stageRef}
                   className={`designer-stage${tool === "select" ? "" : " tool-place"}`}

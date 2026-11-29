@@ -58,3 +58,10 @@ test("both languages have the filter texts", async () => {
   for (const k of ["filters", "filtersActive", "clearFilters", "done"]) { assert.ok(en.common[k], k); assert.ok(am.common[k], k); }
   assert.ok(en.allocation.removeLabel && am.allocation.removeLabel);
 });
+
+test("the form designer has a full-screen mode that fits the form and can be left with Esc", () => {
+  const src = read("../src/pages/reports/TemplateDesignerPage.jsx");
+  assert.ok(src.includes("is-focus") && src.includes("fitZoom") && src.includes("setFocus(false)"));
+  assert.ok(/\.studio\.is-focus \{ position: fixed; inset: 0;/.test(css));
+  assert.ok(/\.tool-btn \{ white-space: nowrap;/.test(css));
+});
