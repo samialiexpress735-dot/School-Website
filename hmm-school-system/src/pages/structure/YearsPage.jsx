@@ -6,6 +6,7 @@ import { useQuery, useNotice, Notice, LoadError, Loading, useRowFlash } from "..
 import { can, STRUCTURE_EDITORS } from "../../lib/roles.js";
 import EcDateInput from "../../components/EcDateInput.jsx";
 import { useConfirm } from "../../components/Dialogs.jsx";
+import { gcToEc } from "../../lib/ethiopian.js";
 
 function SemesterRow({ sem, editable, onDone, notice }) {
   const { t } = useLang();
@@ -71,6 +72,10 @@ export default function YearsPage() {
   }, []);
   const flash = useRowFlash(data?.years);
 
+  // The school year starts on Meskerem 1 of its own year, so a start date in another Ethiopian year is probably a slip
+  const startEc = startDate ? gcToEc(startDate) : null;
+  const startYearMismatch = !!startEc && Number.isInteger(Number(yearEc)) && Number(yearEc) > 0 && startEc.year !== Number(yearEc);
+
   async function addYear(e) {
     e.preventDefault();
     notice.clear();
@@ -125,7 +130,8 @@ export default function YearsPage() {
           <div>
             <EcDateInput id="yend" label={t("common.end")} value={endDate} onChange={(iso, st) => { setEndDate(iso); setBadAdd((b) => ({ ...b, end: ["incomplete", "invalid", "range"].includes(st) })); }} />
           </div>
-          <div className="formgrid-action"><button type="submit" className="btn-small">{t("common.add")}</button></div>
+          {startYearMismatch && <p className="flash warn full" role="status">{t("years.startMismatch", { start: startEc.year, year: Number(yearEc) })}</p>}
+          <div className="formgrid-action full"><button type="submit" className="btn-small">{t("common.add")}</button></div>
           <p className="muted small full">{t("years.dateNote")}</p>
         </form>
       )}

@@ -125,6 +125,7 @@ export default {
     unlock: "Unlock",
     invalidYear: "Enter a year between 1990 and 2100.",
     invalidDates: "The end date must not be before the start date.",
+    startMismatch: "The start date is in {start} E.C., but the year is {year}. A school year normally starts on Meskerem 1 of its own year.",
     confirmClose: "Close this year? Closed years are meant to be kept as a read-only record.",
   },
   calendar: {
@@ -182,6 +183,7 @@ export default {
     types: { teaching: "Teaching staff", non_teaching: "Non-teaching staff" },
     position: "Job position",
     positionHelp: "For example Librarian, Lab assistant, Office clerk",
+    typeMismatch: "The position says teacher, but the staff type is Non-teaching staff. Non-teaching staff cannot be assigned to teach. Change the staff type to Teaching staff if this person teaches.",
     firstName: "First name",
     fatherName: "Father's name",
     grandfatherName: "Grandfather's name",

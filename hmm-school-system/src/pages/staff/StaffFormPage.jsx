@@ -282,6 +282,7 @@ export default function StaffFormPage() {
           </select>
         </div>
         {field("position", t("staff.position"), { placeholder: t("staff.positionHelp") })}
+        {f.staff_type === "non_teaching" && /teach|መምህር|አስተማሪ/i.test(f.position) && <p className="flash warn full" role="status">{t("staff.typeMismatch")}</p>}
 
         {field("first_name", `${t("staff.firstName")} *`, { required: true })}
         {field("father_name", `${t("staff.fatherName")} *`, { required: true })}

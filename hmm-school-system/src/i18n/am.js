@@ -125,6 +125,7 @@ export default {
     unlock: "ክፈት",
     invalidYear: "ከ1990 እስከ 2100 ያለ ዓመት ያስገቡ።",
     invalidDates: "የመጨረሻው ቀን ከመጀመሪያው ቀን በፊት መሆን የለበትም።",
+    startMismatch: "የመጀመሪያው ቀን በ{start} ዓ.ም. ነው፤ ዓመቱ ግን {year} ነው። የትምህርት ዓመት በተለምዶ የሚጀምረው በራሱ ዓመት መስከረም 1 ነው።",
     confirmClose: "ይህን ዓመት ይዝጉ? የተዘጉ ዓመታት እንደ ማንበቢያ-ብቻ መዝገብ ይቀመጣሉ።",
   },
   calendar: {
@@ -182,6 +183,7 @@ export default {
     types: { teaching: "የማስተማር ሠራተኛ", non_teaching: "ደጋፊ ሠራተኛ" },
     position: "የሥራ መደብ",
     positionHelp: "ለምሳሌ ላይብረሪያን፣ የላብራቶሪ ረዳት፣ የቢሮ ጸሐፊ",
+    typeMismatch: "የሥራ መደቡ መምህር ይላል፣ የሠራተኛው ዓይነት ግን ደጋፊ ሠራተኛ ነው። ደጋፊ ሠራተኞች ማስተማር አይመደቡም። ይህ ሰው የሚያስተምር ከሆነ ዓይነቱን የማስተማር ሠራተኛ ያድርጉ።",
     firstName: "ስም",
     fatherName: "የአባት ስም",
     grandfatherName: "የአያት ስም",

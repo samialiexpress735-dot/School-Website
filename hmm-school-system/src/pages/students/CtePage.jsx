@@ -45,8 +45,10 @@ function ChoiceRow({ row, tracks, last, editable, onSaved, notice }) {
       <td>
         {sc.score === null ? <span className="muted">{t("cte.source.none")}</span> : <>{fmt(sc.score, 1)} <span className="muted small">({t(`cte.source.${sc.source}`)})</span></>}
       </td>
-      <td className="row-actions">
-        {editable && !seated && <button type="button" className="btn-small" disabled={busy || !dirty} onClick={save}>{t("common.save")}</button>}
+      <td>
+        <div className="row-actions">
+          {editable && !seated && <button type="button" className="btn-small" disabled={busy || !dirty} onClick={save}>{t("common.save")}</button>}
+        </div>
       </td>
     </>
   );

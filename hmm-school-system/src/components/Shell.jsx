@@ -66,6 +66,7 @@ export default function Shell({ children, showNav }) {
               onClick={() => setOpen((v) => !v)}
             >
               <span aria-hidden="true" className="menu-bars" />
+              <span className="menu-label">{t("nav.menu")}</span>
             </button>
           )}
           <div className="topbar-name">
@@ -85,6 +86,10 @@ export default function Shell({ children, showNav }) {
           <>
             <div className={`scrim${open ? " is-open" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
             <aside id="sidebar" ref={sidebar} className={`sidebar${open ? " is-open" : ""}`}>
+              <div className="sidebar-head">
+                <span>{t("nav.menu")}</span>
+                <button type="button" className="sidebar-close" aria-label={t("nav.closeMenu")} onClick={() => { setOpen(false); menuButton.current?.focus(); }}>×</button>
+              </div>
               <nav aria-label={t("nav.main")}>
                 <ul>
                   {modules.map((m) => (

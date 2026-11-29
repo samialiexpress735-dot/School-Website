@@ -348,7 +348,7 @@ tfoot td { font-weight: 600; border-top: 2px solid rgba(0,0,0,.15); }
    ========================================================================== */
 
 /* Wider working area: tables, marks grids and the allocation board were squeezed into 56rem */
-.content { max-width: 72rem; }
+.content { max-width: 84rem; }
 .content > h1 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); margin-bottom: 0.25rem; }
 .content > h1::after { content: ""; display: block; width: 3rem; height: 4px; margin-top: 0.45rem; border-radius: 4px; background: var(--gold); }
 
@@ -473,10 +473,14 @@ details.subpanel[open] > summary { margin-bottom: 0.5rem; }
 #main:focus { outline: none; }
 
 /* Page frame: sidebar on the side of wide screens, a drawer on phones and tablets */
-.frame { flex: 1; display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); align-items: start; }
+.frame { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .frame.no-side { grid-template-columns: minmax(0, 1fr); }
 .frame > .content { width: 100%; min-width: 0; }
-.sidebar { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; background: var(--surface); border-inline-end: 1px solid var(--line); padding: 1rem 0.75rem; }
+.sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 60; width: min(18rem, 85vw); max-height: none; overflow-y: auto; background: var(--surface); border-inline-end: 1px solid var(--line); padding: 1rem 0.75rem; transform: translateX(-100%); visibility: hidden; box-shadow: var(--shadow-md); transition: transform var(--t-base) var(--ease), visibility 0s linear var(--t-base); }
+.sidebar.is-open { transform: none; visibility: visible; transition-delay: 0s; }
+.sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 0 0.75rem; padding-inline: 0.25rem; color: var(--ink); font-weight: 700; }
+.sidebar-close { width: 44px; height: 44px; display: inline-grid; place-items: center; padding: 0; font-size: 1.6rem; line-height: 1; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
+.sidebar-close:hover { background: var(--paper); }
 .sidebar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
 .sidebar a { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); color: var(--text); text-decoration: none; transition: background var(--t-fast), color var(--t-fast); }
 .sidebar a:hover { background: var(--paper); }
@@ -484,14 +488,17 @@ details.subpanel[open] > summary { margin-bottom: 0.5rem; }
 .sidebar a::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.5rem; bottom: 0.5rem; width: 4px; border-radius: 4px; background: var(--gold); transform: scaleY(0); transition: transform var(--t-base) var(--ease); }
 .sidebar a.active::before { transform: scaleY(1); }
 .nav-icon { width: 1.35rem; height: 1.35rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.menu-btn { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: var(--radius-sm); cursor: pointer; }
+.menu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-width: 44px; height: 44px; padding: 0 0.6rem; color: #fff; font: inherit; font-weight: 700; background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: var(--radius-sm); cursor: pointer; }
 .menu-btn:hover { background: rgba(255, 255, 255, 0.12); }
 .menu-bars, .menu-bars::before, .menu-bars::after { display: block; width: 1.3rem; height: 2px; background: #fff; border-radius: 2px; }
 .menu-bars { position: relative; }
 .menu-bars::before, .menu-bars::after { content: ""; position: absolute; inset-inline-start: 0; }
 .menu-bars::before { top: -6px; }
 .menu-bars::after { top: 6px; }
-.scrim { display: none; }
+.menu-label { display: none; }
+@media (min-width: 900px) { .menu-label { display: inline; } }
+.scrim { display: block; position: fixed; inset: 0; z-index: 50; background: rgba(15, 46, 77, 0.45); opacity: 0; visibility: hidden; cursor: pointer; transition: opacity var(--t-base), visibility 0s linear var(--t-base); }
+.scrim.is-open { opacity: 1; visibility: visible; transition-delay: 0s; }
 
 /* Breadcrumb line */
 .breadcrumb { margin: 0 0 0.75rem; font-size: 0.9rem; }
@@ -522,14 +529,6 @@ a.stat:hover, a.stat:focus-visible { transform: translateY(-2px); box-shadow: va
 .empty-state .btn { display: inline-block; text-decoration: none; }
 
 /* Phones and tablets: the sidebar becomes a drawer opened with the menu button */
-@media (max-width: 899px) {
-  .frame { grid-template-columns: minmax(0, 1fr); }
-  .menu-btn { display: inline-flex; }
-  .sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 60; width: min(18rem, 85vw); max-height: none; transform: translateX(-100%); visibility: hidden; box-shadow: var(--shadow-md); transition: transform var(--t-base) var(--ease), visibility 0s linear var(--t-base); }
-  .sidebar.is-open { transform: none; visibility: visible; transition-delay: 0s; }
-  .scrim { display: block; position: fixed; inset: 0; z-index: 50; background: rgba(15, 46, 77, 0.45); opacity: 0; visibility: hidden; transition: opacity var(--t-base), visibility 0s linear var(--t-base); }
-  .scrim.is-open { opacity: 1; visibility: visible; transition-delay: 0s; }
-}
 @media (max-width: 640px) {
   .topbar-name span { display: none; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -872,9 +871,28 @@ html[lang="am"] .studio-hint, html[lang="am"] .zoom-val, html[lang="am"] .kind-s
 .rank-picker { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 .rank-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .rank-btn { font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 0.8rem 0.4rem 0.45rem; background: #fff; color: var(--ink); border: 1px solid var(--ink); border-radius: var(--radius-sm); text-align: start; }
-.rank-btn:hover:not(:disabled) { background: var(--paper); }
+.rank-btn:hover:not(:disabled):not(.on) { background: var(--paper); }
+.rank-btn.on:hover:not(:disabled) { background: var(--ink-2); }
 .rank-btn.on { background: var(--ink); color: #fff; font-weight: 700; }
 .rank-btn:disabled { cursor: default; opacity: 0.7; }
 .rank-no { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px dashed currentColor; font-weight: 700; }
 .rank-btn.on .rank-no { background: #fff; color: var(--ink); border-style: solid; }
 .rank-picker[aria-invalid="true"] .rank-btn:not(.on) { border-color: var(--danger); }
+
+/* ==========================================================================
+   Fix update: sidebar overlay, CTE choices, Save buttons, date fields in forms
+   ========================================================================== */
+/* A button inside a row of actions keeps its word whole and is never squeezed by the table */
+.row-actions .btn-small { flex: none; white-space: nowrap; overflow-wrap: normal; }
+td > .row-actions { align-items: center; }
+
+/* Forms with a date picker: fields start at the top (the date picker is taller because of the standard-date line),
+   and each column is wide enough for day + month + year */
+.formgrid:has(.datepick) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); align-items: start; }
+.formgrid:has(.datepick) .formgrid-action { align-self: start; padding-top: 0.5rem; }
+.formgrid .datepick { margin-top: 0.5rem; }
+.datepick-row { grid-template-columns: minmax(3.9rem, 0.7fr) minmax(0, 1.4fr) minmax(4.9rem, 1fr); }
+.datepick-row input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.datepick-row input[type="number"]::-webkit-outer-spin-button, .datepick-row input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.datepick-compact .datepick-row { grid-template-columns: minmax(3.4rem, 0.8fr) minmax(0, 1.4fr) minmax(4.4rem, 1fr); }
+.datepick .ec { margin: 0.35rem 0 0; }

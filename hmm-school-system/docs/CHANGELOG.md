@@ -2,6 +2,20 @@
 
 Newest first. "Run SQL" means paste the file into the Supabase SQL Editor and run it once.
 
+## Update 18 – UI fixes: collapsing sidebar, CTE choice, Save button, date fields
+- Added: `tests/uiFixes.test.js`
+- Edited: `src/styles.css`, `src/components/Shell.jsx`, `src/pages/students/CtePage.jsx`, `src/pages/structure/YearsPage.jsx`, `src/pages/staff/StaffFormPage.jsx`, `src/i18n/en.js`, `src/i18n/am.js`
+- Delete: nothing
+- Run SQL: none.
+- What changed:
+  - **Sidebar:** it no longer pushes the page. It is a drawer on every screen width, closed at first. The Menu button in the top bar opens it; the rest of the page fades; pressing the faded area, the close button, Escape, or choosing a module collapses it again. The page uses the full width, and the working area is a little wider (84rem).
+  - **CTE choices (Students > CTE):** the chosen track turned white on white when the pointer was over it (the hover colour won over the chosen colour). Fixed.
+  - **CTE Save button:** it was squeezed so the word broke into letters. The button now keeps its word whole and its column is no longer squeezed.
+  - **Date fields in forms (staff form, academic years, calendar):** day, month and year always fit in their column (the month was squeezed to almost nothing), fields start at the top so labels line up, and the year spin arrows are hidden.
+  - **Academic years:** a warning (not a block) when the start date is in a different Ethiopian year than the year typed.
+  - **Staff form:** a warning when the position says teacher but the staff type is Non-teaching staff.
+- After running: open the app, press Menu, pick a module (the menu closes by itself), then try Students > CTE, Staff > Register staff and Structure > Academic years.
+
 ## Update 17c – registration: CTE choice made clearer, "Grade 8" result no longer fixed
 - Added: `tests/previousResult.test.js`, `src/components/RankPicker.jsx`
 - Edited: `src/styles.css`, `src/pages/students/CtePage.jsx`, `src/pages/students/RegisterPage.jsx`, `src/pages/students/StudentParts.jsx`, `src/lib/importer.js`, `src/i18n/en.js`, `src/i18n/am.js`, `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
