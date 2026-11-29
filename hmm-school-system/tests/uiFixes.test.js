@@ -65,3 +65,8 @@ test("the form designer has a full-screen mode that fits the form and can be lef
   assert.ok(/\.studio\.is-focus \{ position: fixed; inset: 0;/.test(css));
   assert.ok(/\.tool-btn \{ white-space: nowrap;/.test(css));
 });
+
+test("full screen hides the school top bar and does not rely on the page's fade-in transform", () => {
+  assert.ok(/html\.designer-focus \.topbar[^{]*\{ display: none !important/.test(css));
+  assert.ok(/html\.designer-focus \.page-enter[^{]*\{ animation: none !important/.test(css));
+});

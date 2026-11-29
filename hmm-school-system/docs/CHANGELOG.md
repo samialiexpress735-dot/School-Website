@@ -2,6 +2,11 @@
 
 Newest first. "Run SQL" means paste the file into the Supabase SQL Editor and run it once.
 
+## Update 22 – designer full screen, second pass
+- Edited: `src/styles.css`, `tests/uiFixes.test.js`
+- Run SQL: none.
+- What changed: the school top bar and footer are hidden in full screen (the page's fade-in animation had kept the full-screen box inside the page area), the page title and tabs are hidden too, and the designer bar is smaller so more room is left for the form.
+
 ## Update 21 – form designer: full-screen mode
 - Edited: `src/pages/reports/TemplateDesignerPage.jsx`, `src/styles.css`, `src/i18n/en.js`, `src/i18n/am.js`, `tests/uiFixes.test.js`
 - Delete: nothing. Run SQL: none.

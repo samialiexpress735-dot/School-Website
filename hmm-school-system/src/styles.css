@@ -967,3 +967,21 @@ html.designer-focus, html.designer-focus body { overflow: hidden; }
   .studio.is-focus .studio-body { grid-template-rows: none; overflow-y: auto; }
   .studio.is-focus .studio-side { height: auto; }
 }
+
+/* Full screen, second pass: nothing of the normal page may stay, and the bar is one compact row */
+html.designer-focus .topbar, html.designer-focus .footer, html.designer-focus .sidebar, html.designer-focus .scrim, html.designer-focus .skip-link { display: none !important; }
+/* a finished fade-in keeps a "transform" on the page, which would trap the fixed full-screen box inside the page */
+html.designer-focus .page-enter, html.designer-focus .lang-fade { animation: none !important; transform: none !important; }
+html.designer-focus .content { padding: 0; }
+html.designer-focus .content > h1, html.designer-focus .content > .breadcrumb, html.designer-focus .content > .tabs, html.designer-focus .content > p, html.designer-focus .content > nav { display: none; }
+.studio.is-focus { height: 100vh; height: 100dvh; width: 100vw; }
+.studio.is-focus .studio-row { gap: 0.35rem 0.75rem; }
+.studio.is-focus .studio-id { flex: 0 1 15rem; }
+.studio.is-focus .studio-actions { gap: 0.35rem; }
+.studio.is-focus .btn-small, .studio.is-focus .tool-btn, .studio.is-focus .tool-seg select.kind-select { min-height: 2.25rem; padding-block: 0.15rem; font-size: 0.9rem; }
+.studio.is-focus .icon-btn, .studio.is-focus .studio-back { width: 2.25rem; height: 2.25rem; }
+.studio.is-focus .zoom-val { min-height: 2.25rem; }
+.studio.is-focus .studio-title { font-size: 1rem; }
+.studio.is-focus .studio-hint { font-size: 0.8rem; }
+.studio.is-focus .box-head strong { overflow-wrap: normal; }
+.studio.is-focus .panel-box { padding: 0.6rem; }
