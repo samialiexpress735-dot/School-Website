@@ -5,6 +5,7 @@ import { useLang } from "../../i18n/index.jsx";
 import { useQuery, Loading, LoadError, pick } from "../../lib/ui.jsx";
 import { EMPTY_STUDENT, EMPTY_GUARDIAN, validateStep, validateAll, buildPayload, dobToGc } from "../../lib/studentForm.js";
 import PinPanel from "./PinPanel.jsx";
+import RankPicker from "../../components/RankPicker.jsx";
 import { loadCteTracks } from "../../lib/cteData.js";
 import { ageOn, ageWarning, DEFAULT_AGE_LIMITS } from "../../lib/age.js";
 import { useUnsavedChanges } from "../../components/Dialogs.jsx";
@@ -26,7 +27,7 @@ export default function RegisterPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [done, setDone] = useState(null);
-  const [cte, setCte] = useState({ ranks: ["", "", "", ""], entry: "" });
+  const [cte, setCte] = useState({ ranks: ["", "", "", ""], entry: "", entryTouched: false });
   const [cteErr, setCteErr] = useState(false);
 
   // Leaving with a half-filled form asks first (a link inside the app, closing or refreshing the tab).
@@ -104,6 +105,8 @@ export default function RegisterPage() {
   // Grade 11 students rank the CTE tracks at registration (compulsory, blueprint 4.12).
   const needsCte = Boolean(enroll.on && grade?.number === 11);
   const cteTracks = trQ.data?.tracks || [];
+  // the entry score starts as the previous result typed in step 4 (a transfer has no marks in this system); typing here overrides it
+  const entryValue = cte.entryTouched ? cte.entry : (f.grade8_exam_result ?? "");
   const cteValid = !needsCte || cteTracks.length === 0 || (cte.ranks.every(Boolean) && new Set(cte.ranks).size === cte.ranks.length);
 
   function next() {
@@ -132,11 +135,12 @@ export default function RegisterPage() {
     const { data, error } = await supabase.rpc("register_student", { p: buildPayload(f, guardians, enrollment) });
     if (error) { setSaving(false); return setSaveError(error.message); }
     let cteWarning = "";
+    if (needsCte && cteTracks.length === 0) cteWarning = trQ.error ? t("cte.loadFailed") : t("cte.notSetUp");
     if (needsCte && cteTracks.length > 0) {
       // the choice is saved right after the student; if that fails the student is still registered and the CTE screen lists the missing choice
       const en = await supabase.from("enrollments").select("id").eq("student_id", data.student_id).eq("academic_year_id", enroll.yearId).maybeSingle();
       const r = en.data?.id
-        ? await supabase.rpc("save_cte_choices", { p_enrollment: en.data.id, p_ranks: cte.ranks, p_entry_score: cte.entry === "" ? null : Number(cte.entry) })
+        ? await supabase.rpc("save_cte_choices", { p_enrollment: en.data.id, p_ranks: cte.ranks, p_entry_score: entryValue === "" ? null : Number(entryValue) })
         : { error: en.error || { message: "" } };
       if (r.error) cteWarning = r.error.message || "?";
     }
@@ -149,7 +153,7 @@ export default function RegisterPage() {
     setGuardians([{ ...EMPTY_GUARDIAN, is_primary: true }]);
     setEnroll((e) => ({ ...e, gradeId: "", streamId: "", sectionId: "", status: "new" }));
     setErrors([]); setDups([]); setDone(null); setSaveError(""); setStep(0);
-    setCte({ ranks: ["", "", "", ""], entry: "" }); setCteErr(false);
+    setCte({ ranks: ["", "", "", ""], entry: "", entryTouched: false }); setCteErr(false);
   }
 
   if (done) {
@@ -264,27 +268,19 @@ export default function RegisterPage() {
             )}
             {needsCte && (
               <fieldset className="panel cte-choice">
-                <legend>{t("cte.registerTitle")}</legend>
-                {cteTracks.length === 0 ? <p className="flash warn">{t("cte.notSetUp")}</p> : (
+                <legend>{t("cte.registerTitle")} *</legend>
+                {trQ.error ? <p className="flash error" role="alert">{t("cte.loadFailed")}</p> : trQ.loading ? <Loading /> : cteTracks.length === 0 ? <p className="flash warn">{t("cte.notSetUp")}</p> : (
                   <>
                     <p className="muted">{t("cte.registerHelp")}</p>
+                    <RankPicker tracks={cteTracks} value={cte.ranks} invalid={cteErr} onChange={(ranks) => { setCteErr(false); setCte((c) => ({ ...c, ranks })); }} />
+                    <p className="muted small">{t("cte.pickHelp")}</p>
                     <div className="formgrid">
-                      {[0, 1, 2, 3].map((i) => (
-                        <div key={i}>
-                          <label htmlFor={`cte_${i}`}>{t("cte.choiceN", { n: i + 1 })} *</label>
-                          <select id={`cte_${i}`} value={cte.ranks[i]} aria-invalid={cteErr && !cte.ranks[i] ? "true" : undefined}
-                                  onChange={(e) => { setCteErr(false); setCte((c) => ({ ...c, ranks: c.ranks.map((v, j) => (j === i ? e.target.value : v)) })); }}>
-                            <option value="">—</option>
-                            {cteTracks.map((tr) => <option key={tr.id} value={tr.id}>{pick(tr, lang)}</option>)}
-                          </select>
-                        </div>
-                      ))}
                       <div>
                         <label htmlFor="cte_entry">{t("cte.entryScore")}</label>
-                        <input id="cte_entry" type="number" min="0" max="100" step="0.01" value={cte.entry} onChange={(e) => setCte((c) => ({ ...c, entry: e.target.value }))} />
+                        <input id="cte_entry" type="number" min="0" max="100" step="0.01" value={entryValue} onChange={(e) => setCte((c) => ({ ...c, entry: e.target.value, entryTouched: true }))} />
                       </div>
                     </div>
-                    <p className="muted small">{t("cte.entryHelp")}</p>
+                    <p className="muted small">{t("cte.entryHelp")}{!cte.entryTouched && entryValue !== "" ? ` ${t("cte.entryFromPrevious")}` : ""}</p>
                     {cteErr && <p className="flash error" role="alert">{t("cte.errRanks")}</p>}
                   </>
                 )}

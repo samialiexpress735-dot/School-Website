@@ -123,7 +123,7 @@ const STUDENT_HELP = {
   previous_school: ["Yes*", "*Required for new Grade 9 students."],
   previous_grade: ["Yes*", "*Required for transfer_in students."],
   transfer_certificate_no: ["Yes*", "*Required for transfer_in students."],
-  grade8_exam_result: ["Yes*", "*Required for new Grade 9 students. A number from 0 to 100."],
+  grade8_exam_result: ["Yes*", "*Required for new Grade 9 students (the Grade 8 exam result). For other students, the average of the last grade completed (optional). A number from 0 to 100."],
   grade: ["Yes", "9, 10, 11 or 12."],
   stream: ["Yes*", "*Grades 11 and 12 only: natural or social. Leave empty for Grades 9 and 10."],
   shift: ["No", "morning or afternoon. Empty means morning."],

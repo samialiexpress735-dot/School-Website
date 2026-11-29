@@ -2,6 +2,18 @@
 
 Newest first. "Run SQL" means paste the file into the Supabase SQL Editor and run it once.
 
+## Update 17c – registration: CTE choice made clearer, "Grade 8" result no longer fixed
+- Added: `tests/previousResult.test.js`, `src/components/RankPicker.jsx`
+- Edited: `src/styles.css`, `src/pages/students/CtePage.jsx`, `src/pages/students/RegisterPage.jsx`, `src/pages/students/StudentParts.jsx`, `src/lib/importer.js`, `src/i18n/en.js`, `src/i18n/am.js`, `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
+- Delete: nothing
+- Run SQL: none.
+- What changed:
+  - **The result field in Previous education** is now "Result of the last grade completed (0 to 100)" with a short explanation: Grade 8 national exam for a new Grade 9 student, the last grade's average for a student from another school. Same stored value, so section allocation, import and profile keep working. Allocation texts say "previous result" instead of "Grade 8 result".
+  - **Click-to-rank choice (registration and Students > CTE):** the four tracks are shown in a row. The first track clicked is choice 1, the next choice 2, and so on; the number shows on each track. Clicking a chosen track removes it (later ones move up) and "Start again" clears all. This replaces the four drop-down boxes. Saved data is the same.
+  - **CTE choice in registration (Grade 11):** the panel is marked required, a track chosen in one box cannot be chosen again in another, the entry score starts from the previous result, and a clear message shows if the tracks cannot be loaded. If the choice could not be saved, the finishing screen says to enter it on Students > CTE.
+- After running: register a student, fill step 4 with a previous grade and result, then in step 5 choose Grade 11: the four CTE boxes appear below the section box and the entry score already shows the result from step 4.
+- Assumptions to confirm: the new Amharic wording needs a native speaker. A student transferring straight into Grade 12 still cannot choose a track (see blueprint 4.12).
+
 ## Update 17b – report card designer: "Draw the subjects table" removed, CTE track row added
 - Added: nothing.
 - Edited: `src/pages/reports/TemplateDesignerPage.jsx`, `src/lib/reportTemplate.js`, `src/i18n/en.js`, `src/i18n/am.js`, `tests/reportTemplate.test.js`, `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`

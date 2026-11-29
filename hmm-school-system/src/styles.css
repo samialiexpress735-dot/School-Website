@@ -867,3 +867,14 @@ html[lang="am"] .studio-hint, html[lang="am"] .zoom-val, html[lang="am"] .kind-s
 .pin-box { border-inline-start: 6px solid var(--gold); }
 .pin-box.compact { box-shadow: none; margin: 0.75rem 0; max-width: 28rem; }
 .pin-value { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 2rem; font-weight: 700; letter-spacing: 0.12em; color: var(--ink); margin: 0.25rem 0 0.75rem; }
+
+/* CTE click-to-rank picker (registration and Students > CTE) */
+.rank-picker { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.rank-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rank-btn { font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 0.8rem 0.4rem 0.45rem; background: #fff; color: var(--ink); border: 1px solid var(--ink); border-radius: var(--radius-sm); text-align: start; }
+.rank-btn:hover:not(:disabled) { background: var(--paper); }
+.rank-btn.on { background: var(--ink); color: #fff; font-weight: 700; }
+.rank-btn:disabled { cursor: default; opacity: 0.7; }
+.rank-no { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px dashed currentColor; font-weight: 700; }
+.rank-btn.on .rank-no { background: #fff; color: var(--ink); border-style: solid; }
+.rank-picker[aria-invalid="true"] .rank-btn:not(.on) { border-color: var(--danger); }

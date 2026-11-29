@@ -78,12 +78,15 @@ export function PreviousStep({ f, setF, disabled }) {
   const w = (k) => t(`students.wizard.${k}`);
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
   return (
+    <>
     <div className="formgrid">
       <TextField id="p_school" label={w("previousSchool")} value={f.previous_school} onChange={set("previous_school")} disabled={disabled} />
       <TextField id="p_grade" label={w("previousGrade")} value={f.previous_grade} onChange={set("previous_grade")} disabled={disabled} />
       <TextField id="p_cert" label={w("certificate")} value={f.transfer_certificate_no} onChange={set("transfer_certificate_no")} disabled={disabled} />
       <TextField id="p_g8" label={w("grade8")} type="number" inputMode="decimal" min="0" max="100" value={f.grade8_exam_result} onChange={set("grade8_exam_result")} disabled={disabled} />
     </div>
+    <p className="muted small">{w("grade8Hint")}</p>
+    </>
   );
 }
 

@@ -77,7 +77,7 @@ Every required field is validated before saving.
 
 **Parent or guardian (at least one required):** full name, relationship, phone, occupation, address; plus mother's name and an emergency contact.
 
-**Previous education:** previous school, last grade completed, transfer certificate number (if transfer), Grade 8 national exam result (for Grade 9 entrants).
+**Previous education:** previous school, last grade completed, transfer certificate number (if transfer), and the **result of the last grade completed (0 to 100)**: the Grade 8 national exam result for a new Grade 9 entrant, or the average of the last grade for a student who comes from another school (Grades 10 to 12). The label is no longer fixed to Grade 8. It is stored in the same column (`grade8_exam_result`, name kept so nothing else breaks), is optional except for new Grade 9 entrants, and is used to balance sections and, in Grade 11, as the starting value of the CTE entry score.
 
 **Other:** documents received (birth certificate, transfer letter; photo later).
 
@@ -373,6 +373,7 @@ The school already has its own printed report card form. The current built-in ca
 - Tables `cte_choices` (the four ranks and the entry score, per enrollment) and `cte_placements` (track, CTE section, round, source allocation / manual / unplaced, draw seed, reason). Sections have a new column `cte_subject_id`; a student's normal `section_id` can never be a CTE section. Departments have `is_cte`, subjects have `department_id`. Everything is written through functions (`save_cte_choices`, `apply_cte_allocation`, `cte_manual_place`), restricted to system admin, director, vice director and registrar, audited, and all-or-nothing.
 - Screens: Students > **CTE** (seats, choices, allocation preview and save, no-seat list, manual placement; Grade 12 shows the kept track), Structure > Sections > **CTE sections**, a CTE choice block in registration for Grade 11, a dashboard alert, and the four CTE subjects are hidden from the Natural/Social subject lists until part 2. CTE sections are hidden from the normal section lists (roll call, marks, reports, assignments, allocation).
 - The round allocation itself is calculated in the app (`src/lib/cte.js`, tested) and saved in one step.
+- **Registration (CTE update 2):** the CTE choice panel (marked required) is in registration step 5 and appears when the enrollment is Grade 11. The four tracks are shown in a row and are **clicked in order** (first click = choice 1, next = choice 2 ...; click a chosen track to remove it; "Start again" clears), the same picker as on Students > CTE. The **entry score starts as the previous result** typed in step 4 and can be changed. If the tracks cannot be loaded, a visible message is shown, and the finishing screen warns that the choice must be entered on Students > CTE. **Known gap (decision needed):** the database accepts choices for Grade 11 only, so a student who transfers directly into Grade 12 has no track and no way to choose one at registration.
 
 **Part 2 (planned):** put the four subjects into the subject lists of Grades 11 and 12 in a way that a student is expected to have only their own track; teachers assigned to CTE sections; marks entry and finalizing for CTE sections; the CTE subject in report cards, rosters, the yearly average and promotion; the CTE track on the student profile.
 

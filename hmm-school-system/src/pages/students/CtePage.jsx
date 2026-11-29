@@ -10,6 +10,7 @@ import { loadMarksReference } from "../../lib/marksData.js";
 import { loadCteTracks, loadCteSections, loadCteStudents, loadLastYearScores, loadLastTracks } from "../../lib/cteData.js";
 import { allocateKept, allocateRounds, rankingScore } from "../../lib/cte.js";
 import { fmt } from "../../lib/marksData.js";
+import RankPicker from "../../components/RankPicker.jsx";
 
 const four = (a) => Array.from({ length: 4 }, (_, i) => a?.[i] || "");
 const ranksOk = (r) => r.every(Boolean) && new Set(r).size === r.length;
@@ -35,14 +36,9 @@ function ChoiceRow({ row, tracks, last, editable, onSaved, notice }) {
 
   return (
     <>
-      {ranks.map((r, i) => (
-        <td key={i}>
-          <select aria-label={t("cte.choiceN", { n: i + 1 })} value={r} disabled={!editable || seated} onChange={(e) => setRanks((x) => x.map((v, j) => (j === i ? e.target.value : v)))}>
-            <option value="">—</option>
-            {tracks.map((tr) => <option key={tr.id} value={tr.id}>{pick(tr, lang)}</option>)}
-          </select>
-        </td>
-      ))}
+      <td>
+        <RankPicker tracks={tracks} value={ranks} disabled={!editable || seated} onChange={setRanks} />
+      </td>
       <td>
         <input type="number" min="0" max="100" step="0.01" className="narrow" aria-label={t("cte.entryScore")} value={entry} disabled={!editable || seated} onChange={(e) => setEntry(e.target.value)} />
       </td>
@@ -232,7 +228,7 @@ export default function CtePage() {
                       <thead>
                         <tr>
                           <th>{t("cte.student")}</th>
-                          {[1, 2, 3, 4].map((n) => <th key={n}>{t("cte.choiceN", { n })}</th>)}
+                          <th>{t("cte.choicesHeader")}</th>
                           <th>{t("cte.entryScore")}</th><th>{t("cte.rankingMark")}</th><th><span className="sr-only">{t("common.actions")}</span></th><th>{t("cte.seat")}</th>
                         </tr>
                       </thead>
@@ -247,7 +243,7 @@ export default function CtePage() {
                       </tbody>
                     </table>
                   </div>
-                  <p className="muted small">{t("cte.entryHelp")}</p>
+                  <p className="muted small">{t("cte.pickHelp")} {t("cte.entryHelp")}</p>
                 </>
               )}
             </div>
