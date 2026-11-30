@@ -2,6 +2,11 @@
 
 Newest first. "Run SQL" means paste the file into the Supabase SQL Editor and run it once.
 
+## Blueprint – registration by student type (plan, no code)
+- Edited: `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
+- Run SQL: none. No code is changed.
+- What changed: new section **4.3.1** describes how registration will ask where the student comes from, and the three updates in the owner's order: (1) a returning student is found in the database and last year's result (average, whether complete, year-end decision) is read from the system; (2) the previous school and certificate are asked only for a student who comes from another school; (3) the average typed once for a student with no marks in the database is also the CTE entry score. Section 4.3 and 4.12 point to it, the roadmap has a new row **2a** before CTE part 2, and section 8 has the seven points to confirm.
+
 ## Update 22 – designer full screen, second pass
 - Edited: `src/styles.css`, `tests/uiFixes.test.js`
 - Run SQL: none.
