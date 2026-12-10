@@ -2,6 +2,34 @@
 
 Newest first. "Run SQL" means paste the file into the Supabase SQL Editor and run it once.
 
+## Update 24 – school name, fixed subject list, simplification plan
+- Added: `supabase/migrations/019_remove_unused_subjects.sql`
+- Edited: `src/pages/structure/SubjectsPage.jsx`, `src/i18n/en.js`, `src/i18n/am.js`, `src/public/texts.js`, `index.html`, `public.html`, `package.json`, `README.md`, `tests/pin.test.js`, `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
+- Delete: nothing
+- Run SQL: `019_remove_unused_subjects.sql` (once, after 018).
+- What changed:
+  - **School name:** "Haile Mariam Mamo" is now **"Hailemariam Mamo"** (one word, small m) in English, and "ሀይለማርያም ማሞ" in Amharic, everywhere in the app, the public site, the page titles, the README, the blueprint and a test. The old comment in `001_core_schema.sql` was not edited (a SQL file that has been run is never edited; it is only a comment).
+  - **Subjects:** the *Add subject* form, the *Active* column and the *Not active* label are gone. Only active subjects are listed. The per-year ticks and periods per week stay. Business (BUS) and Technical Drawing (TD) are deleted by update 019 (kept, switched off, only if a record still uses them).
+  - **Kehulum check** of the subject lists is recorded in blueprint 4.5. **New blueprint section 12:** a plan to make the system easier to understand (parts A to G); no code yet.
+- After running: open Structure > Subjects (no add form, no Active column, no Business or Technical Drawing); open the public site and check the school name in both languages.
+- Tested: the app builds; `npm test` passes (132 tests). The SQL file was not run (no PostgreSQL in this session).
+- Note: this is a screen-level lock. Someone with direct access to the Supabase tables can still add or switch subjects.
+
+## Update 23 – Registration by student type: the screens (4.3.1, updates 1 to 3)
+- Added: `src/pages/students/StudentTypePicker.jsx`, `src/pages/students/ReturningPanel.jsx`, `tests/studentKind.test.js`
+- Edited: `src/pages/students/RegisterPage.jsx`, `src/pages/students/StudentParts.jsx`, `src/i18n/en.js`, `src/i18n/am.js`, `src/styles.css`, `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
+- Delete: nothing
+- Run SQL: `018_registration_by_type.sql` if it has not been run yet (it was added to the repository before these screens, without a changelog entry). No new SQL file.
+- What changed:
+  - Registration starts with **"Where does this student come from?"**. The answer decides what is asked.
+  - **Returning students** are found by name, student ID or a guardian's phone; last year's average, completeness and year-end decision are read from the system; the enrollment is suggested and a different choice needs a written reason (`enrollments.entry_note`); a student already enrolled for the year is not enrolled twice; Grade 11 ranks the CTE tracks (the system average is the ranking mark), Grade 12 keeps the track.
+  - **Previous school and certificate** are asked only for a student from another school; a student from this school has none stored.
+  - **The average is typed once** and is also the CTE entry score: the separate entry score box is removed. A student registered straight into Grade 12 ranks the four tracks.
+  - The duplicate warning offers "Use the existing student".
+- After running: Students > Register student: try each of the three types, in English and Amharic, on a phone and a computer. For a returning student, use one who has marks and a saved promotion decision, and one with incomplete marks.
+- Tested: the app builds; `npm test` passes (132 tests, 10 new). **Not tried in a real browser, and the SQL tests were not run** (no PostgreSQL in this session): run `bash tests/sql/run.sh` before using update 018 on Supabase.
+- Assumptions to confirm: the seven points in blueprint 4.3.1 (the build follows them), the Amharic wording, and that a returning Grade 11 repeater chooses CTE tracks again.
+
 ## Blueprint – registration by student type (plan, no code)
 - Edited: `docs/BLUEPRINT.md`, `docs/CHANGELOG.md`
 - Run SQL: none. No code is changed.

@@ -10,12 +10,11 @@ function SubjectRow({ subject, editable, onDone, notice, flash }) {
   const [code, setCode] = useState(subject.code);
   const [name, setName] = useState(subject.name);
   const [nameAm, setNameAm] = useState(subject.name_am || "");
-  const [active, setActive] = useState(subject.is_active);
 
   async function save() {
     const { error } = await supabase
       .from("subjects")
-      .update({ code: code.trim().toUpperCase(), name: name.trim(), name_am: nameAm.trim() || null, is_active: active })
+      .update({ code: code.trim().toUpperCase(), name: name.trim(), name_am: nameAm.trim() || null })
       .eq("id", subject.id);
     error ? notice.fail(error) : (notice.ok(), onDone());
   }
@@ -25,11 +24,6 @@ function SubjectRow({ subject, editable, onDone, notice, flash }) {
       <td><input aria-label={t("common.code")} value={code} onChange={(e) => setCode(e.target.value)} disabled={!editable} className="narrow" /></td>
       <td><input aria-label={t("common.name")} value={name} onChange={(e) => setName(e.target.value)} disabled={!editable} /></td>
       <td><input aria-label={t("common.nameAm")} value={nameAm} onChange={(e) => setNameAm(e.target.value)} disabled={!editable} lang="am" /></td>
-      <td>
-        <label className="inline">
-          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} disabled={!editable} /> {t("common.active")}
-        </label>
-      </td>
       <td className="row-actions">{editable && <button type="button" className="btn-small" onClick={save}>{t("common.save")}</button>}</td>
     </tr>
   );
@@ -103,7 +97,7 @@ function GradeSubjects({ subjects, editable, notice }) {
   if (ref.loading) return <Loading />;
   if (ref.error) return <LoadError />;
 
-  const visibleSubjects = subjects.filter((s) => s.is_active || (links.data || []).some((l) => l.subject_id === s.id));
+  const visibleSubjects = subjects;
 
   return (
     <section className="panel">
@@ -143,7 +137,7 @@ function GradeSubjects({ subjects, editable, notice }) {
                 return (
                   <tr key={s.id}>
                     <td><input type="checkbox" aria-label={pick(s, lang)} checked={Boolean(existing)} disabled={!canEdit} onChange={() => toggle(s, existing)} /></td>
-                    <td>{pick(s, lang)}{!s.is_active && <> <span className="pill">{t("subjects.inactive")}</span></>}</td>
+                    <td>{pick(s, lang)}</td>
                     <td>
                       {existing && (
                         <input type="number" min="1" max="20" className="narrow" aria-label={t("subjects.periods")} defaultValue={existing.periods_per_week ?? ""}
@@ -179,24 +173,12 @@ export default function SubjectsPage() {
   const { profile } = useAuth();
   const editable = can(profile, STRUCTURE_EDITORS);
   const notice = useNotice();
-  const [code, setCode] = useState("");
-  const [name, setName] = useState("");
-  const [nameAm, setNameAm] = useState("");
-
-  const subjects = useQuery(() => supabase.from("subjects").select("*").order("name"), []);
+  // Only active subjects are listed. There is no screen to add a subject or switch one off: the subject list is set up by the
+  // system provider (maintenance), so the school always works with a complete, correct list.
+  const subjects = useQuery(() => supabase.from("subjects").select("*").eq("is_active", true).order("name"), []);
   const flash = useRowFlash(subjects.data);
   // The four CTE subjects are managed with the CTE tracks (Students > CTE), not ticked into grade lists yet (CTE part 2).
   const cteDept = useQuery(() => supabase.from("departments").select("id").eq("is_cte", true).maybeSingle(), []);
-
-  async function add(e) {
-    e.preventDefault();
-    notice.clear();
-    const { error } = await supabase.from("subjects").insert({ code: code.trim().toUpperCase(), name: name.trim(), name_am: nameAm.trim() || null });
-    if (error) return notice.fail(error);
-    setCode(""); setName(""); setNameAm("");
-    notice.ok();
-    subjects.reload();
-  }
 
   if (subjects.loading || cteDept.loading) return <Loading />;
   if (subjects.error) return <LoadError />;
@@ -209,22 +191,12 @@ export default function SubjectsPage() {
       {!editable && <p className="muted">{t("common.readOnly")}</p>}
       <Notice notice={notice.notice} />
 
-      {editable && (
-        <form className="panel formgrid" onSubmit={add}>
-          <h2>{t("subjects.add")}</h2>
-          <div><label htmlFor="sc">{t("common.code")}</label><input id="sc" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={10} /></div>
-          <div><label htmlFor="sn">{t("common.name")}</label><input id="sn" value={name} onChange={(e) => setName(e.target.value)} required /></div>
-          <div><label htmlFor="sna">{t("common.nameAm")}</label><input id="sna" value={nameAm} onChange={(e) => setNameAm(e.target.value)} lang="am" /></div>
-          <div className="formgrid-action"><button type="submit" className="btn-small">{t("common.add")}</button></div>
-        </form>
-      )}
-
       <div className="tablewrap">
         <table>
-          <thead><tr><th>{t("common.code")}</th><th>{t("common.name")}</th><th>{t("common.nameAm")}</th><th>{t("common.active")}</th><th><span className="sr-only">{t("common.actions")}</span></th></tr></thead>
+          <thead><tr><th>{t("common.code")}</th><th>{t("common.name")}</th><th>{t("common.nameAm")}</th><th><span className="sr-only">{t("common.actions")}</span></th></tr></thead>
           <tbody>
             {subjects.data.map((s) => (
-              <SubjectRow key={`${s.id}-${s.updated_at ?? ""}-${s.code}-${s.name}-${s.name_am}-${s.is_active}`} flash={flash(s.id)} subject={s} editable={editable} onDone={subjects.reload} notice={notice} />
+              <SubjectRow key={`${s.id}-${s.updated_at ?? ""}-${s.code}-${s.name}-${s.name_am}`} flash={flash(s.id)} subject={s} editable={editable} onDone={subjects.reload} notice={notice} />
             ))}
           </tbody>
         </table>

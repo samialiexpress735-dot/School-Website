@@ -1,10 +1,10 @@
 // Public website texts. English and Amharic must have the same keys (tests/publicSite.test.js checks it).
 export const en = {
-  site: { name: "Haile Mariam Mamo Secondary School", city: "Debre Birhan", tagline: "Grades 9 to 12 · Debre Birhan" },
+  site: { name: "Hailemariam Mamo Secondary School", city: "Debre Birhan", tagline: "Grades 9 to 12 · Debre Birhan" },
   nav: { home: "Home", about: "About", academics: "Academics", admissions: "Admissions", contact: "Contact", menu: "Menu", lang: "አማርኛ", skip: "Skip to content" },
   common: { loading: "Loading…", failed: "This could not be loaded. Please try again later.", notReady: "The website is not connected to its database yet.", required: "required", send: "Send", sending: "Sending…", none: "Nothing to show yet.", grade: "Grade {n}", back: "Back" },
   home: {
-    welcome: "Welcome to Haile Mariam Mamo Secondary School",
+    welcome: "Welcome to Hailemariam Mamo Secondary School",
     intro: "A secondary school for Grades 9 to 12 in Debre Birhan. Find the school calendar, what we teach, how to apply and how to reach us.",
     announcements: "Announcements",
     noAnnouncements: "There are no announcements right now.",
@@ -18,7 +18,7 @@ export const en = {
   },
   about: {
     title: "About the school",
-    intro: "Haile Mariam Mamo Secondary School is in Debre Birhan and teaches Grades 9 to 12. Grades 11 and 12 are organised in streams.",
+    intro: "Hailemariam Mamo Secondary School is in Debre Birhan and teaches Grades 9 to 12. Grades 11 and 12 are organised in streams.",
     history: "Our history",
     mission: "Our mission",
     director: "Message from the director",
@@ -78,15 +78,15 @@ export const en = {
     limit: "Too many messages were sent just now. Please try again later.",
   },
   val: { name: "Please enter a name (2 to 120 letters).", phone: "Please enter a phone number (digits, +, spaces).", grade: "Please choose a grade.", dob: "Please choose a valid date.", dobRange: "Please check the date of birth.", tooLong: "This is too long.", contact: "Please enter a phone number or email.", message: "Please write a message of 10 to 2000 characters." },
-  footer: { rights: "Haile Mariam Mamo Secondary School, Debre Birhan" },
+  footer: { rights: "Hailemariam Mamo Secondary School, Debre Birhan" },
 };
 
 export const am = {
-  site: { name: "ሀይለ ማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት", city: "ደብረብርሃን", tagline: "9ኛ እስከ 12ኛ ክፍል · ደብረብርሃን" },
+  site: { name: "ሀይለማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት", city: "ደብረብርሃን", tagline: "9ኛ እስከ 12ኛ ክፍል · ደብረብርሃን" },
   nav: { home: "መነሻ", about: "ስለ ትምህርት ቤቱ", academics: "ትምህርት", admissions: "ምዝገባ", contact: "ያግኙን", menu: "ዝርዝር", lang: "English", skip: "ወደ ይዘቱ ዝለል" },
   common: { loading: "በመጫን ላይ…", failed: "ይህ መጫን አልተቻለም። እባክዎ ቆይተው እንደገና ይሞክሩ።", notReady: "ድረ ገጹ ከመረጃ ቋቱ ጋር ገና አልተገናኘም።", required: "አስፈላጊ", send: "ላክ", sending: "በመላክ ላይ…", none: "እስካሁን የሚታይ ነገር የለም።", grade: "{n}ኛ ክፍል", back: "ተመለስ" },
   home: {
-    welcome: "እንኳን ወደ ሀይለ ማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት በደህና መጡ",
+    welcome: "እንኳን ወደ ሀይለማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት በደህና መጡ",
     intro: "በደብረብርሃን የሚገኝ ከ9ኛ እስከ 12ኛ ክፍል የሚያስተምር ሁለተኛ ደረጃ ትምህርት ቤት። የትምህርት ቤቱን የጊዜ ሰሌዳ፣ የምናስተምራቸውን ትምህርቶች፣ እንዴት መመዝገብ እንደሚቻል እና እንዴት እንደሚያገኙን ይመልከቱ።",
     announcements: "ማስታወቂያዎች",
     noAnnouncements: "በአሁኑ ጊዜ ምንም ማስታወቂያ የለም።",
@@ -100,7 +100,7 @@ export const am = {
   },
   about: {
     title: "ስለ ትምህርት ቤቱ",
-    intro: "ሀይለ ማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት በደብረብርሃን የሚገኝ ሲሆን ከ9ኛ እስከ 12ኛ ክፍል ያስተምራል። 11ኛ እና 12ኛ ክፍል በትምህርት መስክ ተከፍሏል።",
+    intro: "ሀይለማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት በደብረብርሃን የሚገኝ ሲሆን ከ9ኛ እስከ 12ኛ ክፍል ያስተምራል። 11ኛ እና 12ኛ ክፍል በትምህርት መስክ ተከፍሏል።",
     history: "ታሪካችን",
     mission: "ተልዕኳችን",
     director: "የርዕሰ መምህሩ መልእክት",
@@ -160,6 +160,6 @@ export const am = {
     limit: "አሁን ብዙ መልእክቶች ተልከዋል። እባክዎ ቆይተው እንደገና ይሞክሩ።",
   },
   val: { name: "እባክዎ ስም ያስገቡ (ከ2 እስከ 120 ፊደላት)።", phone: "እባክዎ ስልክ ቁጥር ያስገቡ (ቁጥሮች፣ +፣ ክፍተት)።", grade: "እባክዎ ክፍል ይምረጡ።", dob: "እባክዎ ትክክለኛ ቀን ይምረጡ።", dobRange: "እባክዎ የትውልድ ቀኑን ያረጋግጡ።", tooLong: "ይህ በጣም ረጅም ነው።", contact: "እባክዎ ስልክ ቁጥር ወይም ኢሜይል ያስገቡ።", message: "እባክዎ ከ10 እስከ 2000 ፊደላት ያለው መልእክት ይጻፉ።" },
-  footer: { rights: "ሀይለ ማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት፣ ደብረብርሃን" },
+  footer: { rights: "ሀይለማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት፣ ደብረብርሃን" },
 };
 

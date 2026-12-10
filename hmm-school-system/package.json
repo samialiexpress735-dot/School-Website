@@ -2,7 +2,7 @@
   "name": "hmm-school-system",
   "private": true,
   "version": "0.1.0",
-  "description": "Haile Mariam Mamo Secondary School - administration system",
+  "description": "Hailemariam Mamo Secondary School - administration system",
   "type": "module",
   "scripts": {
     "dev": "vite",

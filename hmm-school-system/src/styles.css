@@ -985,3 +985,10 @@ html.designer-focus .content > h1, html.designer-focus .content > .breadcrumb, h
 .studio.is-focus .studio-hint { font-size: 0.8rem; }
 .studio.is-focus .box-head strong { overflow-wrap: normal; }
 .studio.is-focus .panel-box { padding: 0.6rem; }
+
+/* Registration by student type (blueprint 4.3.1) */
+.type-cards { display: grid; gap: var(--s-3, 12px); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin-block: var(--s-3, 12px); }
+.type-card { display: grid; gap: 4px; padding: 14px 16px; border: 1.5px solid var(--line, #d9e0e8); border-radius: 10px; background: #fff; cursor: pointer; min-block-size: 44px; }
+.type-card input { position: absolute; opacity: 0; pointer-events: none; }
+.type-card.on { border-color: var(--teal, #0b7a75); background: var(--cream, #fbf6ea); box-shadow: 0 0 0 2px var(--teal, #0b7a75) inset; }
+.type-card:focus-within { outline: 3px solid var(--teal, #0b7a75); outline-offset: 2px; }

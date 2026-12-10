@@ -10,6 +10,9 @@ import { loadCteTracks } from "../../lib/cteData.js";
 import { ageOn, ageWarning, DEFAULT_AGE_LIMITS } from "../../lib/age.js";
 import { useUnsavedChanges } from "../../components/Dialogs.jsx";
 import { StudentStep, ContactStep, PreviousStep, DocumentsBlock, GuardiansStep } from "./StudentParts.jsx";
+import StudentTypePicker from "./StudentTypePicker.jsx";
+import ReturningPanel from "./ReturningPanel.jsx";
+import { statusOptions, defaultStatus, needsCteChoice, previousRules } from "../../lib/studentKind.js";
 
 const STEPS = ["student", "contact", "guardians", "previous", "other", "review"];
 const STEP_RULE = { 0: 0, 2: 2, 3: 3, 4: 4 }; // wizard step -> validation step
@@ -17,6 +20,7 @@ const STEP_RULE = { 0: 0, 2: 2, 3: 3, 4: 4 }; // wizard step -> validation step
 export default function RegisterPage() {
   const { t, lang } = useLang();
   const w = (k, p) => t(`students.wizard.${k}`, p);
+  const [kind, setKind] = useState(null); // blueprint 4.3.1: "returning" | "legacy" | "other_school"
   const [step, setStep] = useState(0);
   const [f, setF] = useState(EMPTY_STUDENT);
   const [guardians, setGuardians] = useState([{ ...EMPTY_GUARDIAN, is_primary: true }]);
@@ -71,8 +75,8 @@ export default function RegisterPage() {
   const streamGeneral = ref.data?.streams.find((s) => s.code === "general");
   const stream = ref.data?.streams.find((s) => s.id === enroll.streamId);
   const ctx = useMemo(
-    () => ({ f, guardians, enroll: { on: enroll.on, gradeNo: grade?.number || null, status: enroll.status, streamCode: grade && grade.number <= 10 ? "general" : stream?.code } }),
-    [f, guardians, enroll, grade, stream]
+    () => ({ f, guardians, kind: kind === "returning" ? null : kind, enroll: { on: enroll.on, gradeNo: grade?.number || null, status: enroll.status, streamCode: grade && grade.number <= 10 ? "general" : stream?.code } }),
+    [f, guardians, enroll, grade, stream, kind]
   );
   const year = ref.data?.years.find((y) => y.id === enroll.yearId);
 
@@ -98,15 +102,15 @@ export default function RegisterPage() {
     setEnroll((e) => ({
       ...e, gradeId, sectionId: "",
       streamId: g && g.number <= 10 ? streamGeneral?.id || "" : "",
-      status: g?.number === 9 ? "new" : e.status === "new" ? "promoted" : e.status,
+      status: kind ? defaultStatus(kind, g?.number) : g?.number === 9 ? "new" : e.status === "new" ? "promoted" : e.status,
     }));
   }
 
   // Grade 11 students rank the CTE tracks at registration (compulsory, blueprint 4.12).
-  const needsCte = Boolean(enroll.on && grade?.number === 11);
+  const needsCte = Boolean(enroll.on && grade && (kind ? needsCteChoice({ kind, gradeNo: grade.number }) : grade.number === 11));
   const cteTracks = trQ.data?.tracks || [];
-  // the entry score starts as the previous result typed in step 4 (a transfer has no marks in this system); typing here overrides it
-  const entryValue = cte.entryTouched ? cte.entry : (f.grade8_exam_result ?? "");
+  // the average typed once in step 4 is also the CTE entry score (blueprint 4.3.1, update 3 of 3)
+  const entryValue = f.grade8_exam_result ?? "";
   const cteValid = !needsCte || cteTracks.length === 0 || (cte.ranks.every(Boolean) && new Set(cte.ranks).size === cte.ranks.length);
 
   function next() {
@@ -132,7 +136,7 @@ export default function RegisterPage() {
     const enrollment = enroll.on
       ? { academic_year_id: enroll.yearId, grade_id: enroll.gradeId, stream_id: enroll.streamId || null, section_id: enroll.sectionId || null, status: enroll.status }
       : null;
-    const { data, error } = await supabase.rpc("register_student", { p: buildPayload(f, guardians, enrollment) });
+    const { data, error } = await supabase.rpc("register_student", { p: buildPayload(f, guardians, enrollment, kind) });
     if (error) { setSaving(false); return setSaveError(error.message); }
     let cteWarning = "";
     if (needsCte && cteTracks.length === 0) cteWarning = trQ.error ? t("cte.loadFailed") : t("cte.notSetUp");
@@ -148,7 +152,15 @@ export default function RegisterPage() {
     setDone({ ...data, cteWarning });
   }
 
+  function startKind(k, gradeId) {
+    setKind(k);
+    if (k === "returning") return;
+    const g = grades.find((x) => x.id === gradeId);
+    setEnroll((e) => ({ ...e, on: true, gradeId, sectionId: "", streamId: g && g.number <= 10 ? streamGeneral?.id || "" : "", status: defaultStatus(k, g?.number) }));
+  }
+
   function reset() {
+    setKind(null);
     setF(EMPTY_STUDENT);
     setGuardians([{ ...EMPTY_GUARDIAN, is_primary: true }]);
     setEnroll((e) => ({ ...e, gradeId: "", streamId: "", sectionId: "", status: "new" }));
@@ -172,6 +184,9 @@ export default function RegisterPage() {
     );
   }
 
+  if (kind === null) return <StudentTypePicker grades={grades} onPick={startKind} />;
+  if (kind === "returning") return <ReturningPanel onBack={() => setKind(null)} />;
+
   const sectionOptions = (sections.data || []).filter((s) => {
     if (s.grade_id !== enroll.gradeId) return false;
     const key = (id) => streams.find((x) => x.id === id && x.code !== "general")?.id || null;
@@ -180,6 +195,7 @@ export default function RegisterPage() {
   const streamChoices = streams.filter((s) => s.code !== "general");
 
   const reviewRows = [
+    [w("type.shown"), w(`type.${kind}`)],
     [w("firstName"), `${f.first_name} ${f.father_name} ${f.grandfather_name}`.trim()],
     [w("firstNameAm"), `${f.first_name_am} ${f.father_name_am} ${f.grandfather_name_am}`.trim()],
     [w("sex"), f.sex ? t(`students.sexes.${f.sex}`) : ""],
@@ -205,7 +221,7 @@ export default function RegisterPage() {
           </li>
         ))}
       </ol>
-      <p className="muted small">{w("requiredNote")}</p>
+      <p className="muted small">{w("type.shown")}: <strong>{w(`type.${kind}`)}</strong> <button type="button" className="linklike" onClick={() => { setKind(null); setStep(0); setErrors([]); }}>{w("type.change")}</button> · {w("requiredNote")}</p>
 
       <section className="panel step-enter" key={step}>
         <h2>{w("stepOf", { n: step + 1, total: STEPS.length, name: w(`steps.${STEPS[step]}`) })}</h2>
@@ -220,7 +236,7 @@ export default function RegisterPage() {
         {step === 0 && <StudentStep f={f} setF={setF} errors={errors} />}
         {step === 1 && <ContactStep f={f} setF={setF} />}
         {step === 2 && <GuardiansStep guardians={guardians} setGuardians={setGuardians} />}
-        {step === 3 && <PreviousStep f={f} setF={setF} />}
+        {step === 3 && <PreviousStep f={f} setF={setF} errors={errors} rules={previousRules({ kind, gradeNo: enroll.on ? grade?.number ?? null : null, status: enroll.status })} gradeNo={enroll.on ? grade?.number ?? null : null} kind={kind} />}
         {step === 4 && (
           <>
             <DocumentsBlock f={f} setF={setF} />
@@ -254,7 +270,7 @@ export default function RegisterPage() {
                 <div>
                   <label htmlFor="e_status">{w("enrollStatus")}</label>
                   <select id="e_status" value={enroll.status} onChange={(e) => setEnroll((x) => ({ ...x, status: e.target.value }))}>
-                    {["new", "promoted", "repeater", "transfer_in"].map((k) => <option key={k} value={k}>{t(`students.enrollStatuses.${k}`)}</option>)}
+                    {statusOptions(kind, grade?.number).map((k) => <option key={k} value={k}>{t(`students.enrollStatuses.${k}`)}</option>)}
                   </select>
                 </div>
                 <div>
@@ -274,13 +290,7 @@ export default function RegisterPage() {
                     <p className="muted">{t("cte.registerHelp")}</p>
                     <RankPicker tracks={cteTracks} value={cte.ranks} invalid={cteErr} onChange={(ranks) => { setCteErr(false); setCte((c) => ({ ...c, ranks })); }} />
                     <p className="muted small">{t("cte.pickHelp")}</p>
-                    <div className="formgrid">
-                      <div>
-                        <label htmlFor="cte_entry">{t("cte.entryScore")}</label>
-                        <input id="cte_entry" type="number" min="0" max="100" step="0.01" value={entryValue} onChange={(e) => setCte((c) => ({ ...c, entry: e.target.value, entryTouched: true }))} />
-                      </div>
-                    </div>
-                    <p className="muted small">{t("cte.entryHelp")}{!cte.entryTouched && entryValue !== "" ? ` ${t("cte.entryFromPrevious")}` : ""}</p>
+                    <p className="muted small">{t("cte.entryHelp")} {w("cteEntryNote")}{entryValue !== "" ? ` (${entryValue})` : ""}</p>
                     {cteErr && <p className="flash error" role="alert">{t("cte.errRanks")}</p>}
                   </>
                 )}
@@ -297,7 +307,7 @@ export default function RegisterPage() {
                 <strong>{w("dupTitle")}</strong>
                 <ul>
                   {dups.map((d) => (
-                    <li key={d.id}>{d.first_name} {d.father_name} {d.grandfather_name} · {d.student_code} · <Link to={`/${lang}/students/${d.id}`}>{w("dupOpen")}</Link></li>
+                    <li key={d.id}>{d.first_name} {d.father_name} {d.grandfather_name} · {d.student_code} · <Link to={`/${lang}/students/${d.id}`}>{w("dupUse")}</Link></li>
                   ))}
                 </ul>
                 <label className="inline"><input type="checkbox" checked={dupOk} onChange={(e) => setDupOk(e.target.checked)} /> {w("dupConfirm")}</label>

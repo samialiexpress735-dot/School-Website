@@ -73,19 +73,24 @@ export function ContactStep({ f, setF, disabled }) {
 }
 
 // ---- Step 4: previous education ----
-export function PreviousStep({ f, setF, disabled }) {
+export function PreviousStep({ f, setF, disabled, rules, kind, errors = [] }) {
   const { t } = useLang();
   const w = (k) => t(`students.wizard.${k}`);
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
+  // Without rules (the older call) every box is shown, as before.
+  const r = rules || { school: true, previousGrade: true, certificate: true, average: true, grade8: false, schoolRequired: false, certificateRequired: false, averageRequired: false };
+  const none = rules && !r.school && !r.average && !r.certificate;
   return (
     <>
-    <div className="formgrid">
-      <TextField id="p_school" label={w("previousSchool")} value={f.previous_school} onChange={set("previous_school")} disabled={disabled} />
-      <TextField id="p_grade" label={w("previousGrade")} value={f.previous_grade} onChange={set("previous_grade")} disabled={disabled} />
-      <TextField id="p_cert" label={w("certificate")} value={f.transfer_certificate_no} onChange={set("transfer_certificate_no")} disabled={disabled} />
-      <TextField id="p_g8" label={w("grade8")} type="number" inputMode="decimal" min="0" max="100" value={f.grade8_exam_result} onChange={set("grade8_exam_result")} disabled={disabled} />
-    </div>
-    <p className="muted small">{w("grade8Hint")}</p>
+      {kind === "legacy" && <p className="muted">{w("thisSchoolNote")}</p>}
+      <div className="formgrid">
+        {r.school && <TextField id="p_school" label={w("previousSchool")} required={r.schoolRequired} value={f.previous_school} onChange={set("previous_school")} disabled={disabled} />}
+        {r.previousGrade && <TextField id="p_grade" label={w("previousGrade")} required={r.certificateRequired} value={f.previous_grade} onChange={set("previous_grade")} disabled={disabled} />}
+        {r.certificate && <TextField id="p_cert" label={w("certificate")} required={r.certificateRequired} value={f.transfer_certificate_no} onChange={set("transfer_certificate_no")} disabled={disabled} />}
+        {r.average && <TextField id="p_g8" label={rules ? w(r.grade8 ? "grade8Only" : "avg") : w("grade8")} required={r.averageRequired} type="number" inputMode="decimal" min="0" max="100" value={f.grade8_exam_result} onChange={set("grade8_exam_result")} disabled={disabled} />}
+      </div>
+      {none && <p className="muted">{w("thisSchoolNote")}</p>}
+      {rules ? (r.average && <p className="muted small">{w(r.grade8 ? "grade8OnlyHint" : "avgHint")}</p>) : <p className="muted small">{w("grade8Hint")}</p>}
     </>
   );
 }

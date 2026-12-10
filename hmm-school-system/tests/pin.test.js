@@ -27,7 +27,7 @@ test("chunking keeps every id and respects the size", () => {
 });
 
 test("the slip carries the student, ID and PIN and cannot inject HTML", () => {
-  const html = slipHtml({ school: "Haile Mariam Mamo", title: "Results access card", name: "<img src=x onerror=alert(1)> Meron", idLabel: "Student ID", code: "HMM-2019-7QK4M-X", pinLabel: "PIN", pin: "123456", note: "Keep it private & safe", lang: "en" });
+  const html = slipHtml({ school: "Hailemariam Mamo", title: "Results access card", name: "<img src=x onerror=alert(1)> Meron", idLabel: "Student ID", code: "HMM-2019-7QK4M-X", pinLabel: "PIN", pin: "123456", note: "Keep it private & safe", lang: "en" });
   assert.ok(html.includes("HMM-2019-7QK4M-X") && html.includes("123 456") && html.includes("Keep it private &amp; safe"));
   assert.ok(!html.includes("<img"));
   assert.ok(html.includes("&lt;img"));

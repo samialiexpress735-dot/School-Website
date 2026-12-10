@@ -1,6 +1,6 @@
-# Haile Mariam Mamo Secondary School – Administration System
+# Hailemariam Mamo Secondary School – Administration System
 
-ሀይለ ማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት · ደብረብርሃን (Debre Birhan)
+ሀይለማርያም ማሞ ሁለተኛ ደረጃ ትምህርት ቤት · ደብረብርሃን (Debre Birhan)
 
 Bilingual (English default, Amharic) school administration system.
 The full plan is in **`docs/BLUEPRINT.md`**.
