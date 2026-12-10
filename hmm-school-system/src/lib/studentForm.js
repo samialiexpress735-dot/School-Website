@@ -1,4 +1,5 @@
 import { isValidEc, ecToGc, gcToEc, formatEcText } from "./ethiopian.js";
+import { validatePrevious, cleanPrevious, cameFrom } from "./studentKind.js";
 
 export const EMPTY_STUDENT = {
   first_name: "", father_name: "", grandfather_name: "",
@@ -41,7 +42,8 @@ export function rowToForm(row) {
 
 // enroll: { on, yearId, gradeNo, streamCode, status }
 // Returns the list of error keys for one step (0 student, 2 guardians, 3 previous education, 4 enrollment)
-export function validateStep(step, { f, guardians, enroll }) {
+// kind (optional): "legacy" | "other_school" (see studentKind.js). Without it the older rules are used.
+export function validateStep(step, { f, guardians, enroll, kind }) {
   const errs = [];
   if (step === 0) {
     if (!f.first_name.trim() || !f.father_name.trim() || !f.grandfather_name.trim()) errs.push("names");
@@ -54,12 +56,16 @@ export function validateStep(step, { f, guardians, enroll }) {
     else if (!list.some((g) => g.phone.trim())) errs.push("guardianPhone");
   }
   if (step === 3) {
-    if (f.grade8_exam_result !== "" && !(Number(f.grade8_exam_result) >= 0 && Number(f.grade8_exam_result) <= 100)) errs.push("grade8");
-    if (enroll?.on && enroll.gradeNo === 9 && enroll.status === "new") {
-      if (!f.previous_school.trim()) errs.push("previousSchool");
-      if (f.grade8_exam_result === "" && !errs.includes("grade8")) errs.push("grade8");
+    if (kind) {
+      errs.push(...validatePrevious({ kind, f, gradeNo: enroll?.on ? enroll.gradeNo : null, status: enroll?.status }));
+    } else {
+      if (f.grade8_exam_result !== "" && !(Number(f.grade8_exam_result) >= 0 && Number(f.grade8_exam_result) <= 100)) errs.push("grade8");
+      if (enroll?.on && enroll.gradeNo === 9 && enroll.status === "new") {
+        if (!f.previous_school.trim()) errs.push("previousSchool");
+        if (f.grade8_exam_result === "" && !errs.includes("grade8")) errs.push("grade8");
+      }
+      if (enroll?.on && enroll.status === "transfer_in" && (!f.transfer_certificate_no.trim() || !f.previous_grade.trim())) errs.push("certificate");
     }
-    if (enroll?.on && enroll.status === "transfer_in" && (!f.transfer_certificate_no.trim() || !f.previous_grade.trim())) errs.push("certificate");
   }
   if (step === 4 && enroll?.on) {
     if (!enroll.gradeNo) errs.push("grade");
@@ -71,13 +77,15 @@ export function validateStep(step, { f, guardians, enroll }) {
 export const validateAll = (ctx) => [0, 2, 3, 4].flatMap((s) => validateStep(s, ctx).map((k) => ({ step: s, key: k })));
 
 // Everything the register_student database function needs
-export function buildPayload(f, guardians, enrollment) {
+export function buildPayload(f, guardians, enrollment, kind = null) {
+  f = cleanPrevious(kind, f);
   const dob = dobToGc(f.dob);
   const student = {};
   for (const k of Object.keys(EMPTY_STUDENT)) {
     if (k === "dob") continue;
     student[k] = f[k];
   }
+  if (cameFrom(kind)) student.came_from = cameFrom(kind);
   student.date_of_birth = dob?.gc;
   student.date_of_birth_ec = dob?.ecText;
   const list = guardians.filter((g) => g.full_name.trim());
